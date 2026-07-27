@@ -1,0 +1,33 @@
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+
+# Environment / IDE / Agent metadata
+.vscode/
+.idea/
+.gemini/
+.agents/
+*.code-workspace
+
+# Temporary & State files
+used_images.json
+temp_script.js
+
+# Output directories
+png/
+svg/
+
+# All heavy media files (images & SVGs)
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.heic
+*.HEIC
+*.heif
+*.HEIF
+*.svg

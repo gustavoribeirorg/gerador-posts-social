@@ -1,0 +1,5 @@
+Pillow>=10.0.0
+pillow-heif>=0.16.0
+playwright>=1.40.0
+rembg>=2.0.50
+numpy>=1.24.0
