@@ -947,8 +947,27 @@
               <input type="checkbox" id="check-remove-bg">
               <span>Remover Fundo (rembg IA)</span>
             </label>
+        <div class="form-row-2col" style="margin-top: 12px;">
+          <div>
+            <label style="font-size:12px;">Preenchimento da Caixa (Degradê / Fundo)</label>
+            <select id="select-box-fill-mode">
+              <option value="default" selected>Padrão (Glassmorphism)</option>
+              <option value="grad-black-trans">Degradê Preto ➔ Transparente</option>
+              <option value="grad-white-trans">Degradê Branco ➔ Transparente</option>
+              <option value="solid">Cor Sólida</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px;">Direção do Degradê</label>
+            <select id="select-box-grad-dir">
+              <option value="top-down" selected>De Cima para Baixo (Top ➔ Bottom)</option>
+              <option value="left-right">Da Esquerda para a Direita (Left ➔ Right)</option>
+              <option value="right-left">Da Direita para a Esquerda (Right ➔ Left)</option>
+              <option value="bottom-up">De Baixo para Cima (Bottom ➔ Top)</option>
+            </select>
           </div>
         </div>
+      </div>
 
         <!-- Visual Selector for Text Box Container Style -->
         <div style="margin-top: 16px;">
@@ -1521,6 +1540,8 @@
         image_path: imagePath,
         geo_style: document.getElementById('select-geo-style').value,
         text_box_style: document.getElementById('input-text-box-style').value,
+        box_fill_mode: document.getElementById('select-box-fill-mode').value,
+        box_grad_dir: document.getElementById('select-box-grad-dir').value,
         remove_bg: document.getElementById('check-remove-bg').checked
       };
 
@@ -1678,6 +1699,8 @@
             grid_col_end: endCol,
             grid_row_end: endRow,
             text_box_style: currentPostData.text_box_style || 'auto',
+            box_fill_mode: document.getElementById('select-box-fill-mode').value,
+            box_grad_dir: document.getElementById('select-box-grad-dir').value,
             geo_style: currentPostData.geo_style || 'auto',
             overlay_color: currentPostData.overlay_color || 'auto',
             overlay_mode: currentPostData.overlay_mode || 'auto',
