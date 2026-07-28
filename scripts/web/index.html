@@ -947,6 +947,9 @@
               <input type="checkbox" id="check-remove-bg">
               <span>Remover Fundo (rembg IA)</span>
             </label>
+          </div>
+        </div>
+
         <div class="form-row-2col" style="margin-top: 12px;">
           <div>
             <label style="font-size:12px;">Preenchimento da Caixa (Degradê / Fundo)</label>
@@ -967,7 +970,6 @@
             </select>
           </div>
         </div>
-      </div>
 
         <!-- Visual Selector for Text Box Container Style -->
         <div style="margin-top: 16px;">
@@ -1599,6 +1601,8 @@
         overlay_color: currentPostData.overlay_color,
         geo_style: currentPostData.geo_style,
         text_box_style: currentPostData.text_box_style,
+        box_fill_mode: document.getElementById('select-box-fill-mode').value,
+        box_grad_dir: document.getElementById('select-box-grad-dir').value,
         overlay_mode: currentPostData.overlay_mode,
         remove_bg: currentPostData.remove_bg,
         pos_x: currentPostData.pos_x,
@@ -1668,6 +1672,8 @@
       if (!data) return;
       document.getElementById('edit-post-title').value = data.title_top || '';
       document.getElementById('edit-post-support').value = data.support_text || '';
+      if (data.box_fill_mode) document.getElementById('select-box-fill-mode').value = data.box_fill_mode;
+      if (data.box_grad_dir) document.getElementById('select-box-grad-dir').value = data.box_grad_dir;
 
       const liveGridEl = document.getElementById('live-selected-grid');
       if (liveGridEl) liveGridEl.innerText = `${startCol}${startRow} ➔ ${endCol}${endRow}`;

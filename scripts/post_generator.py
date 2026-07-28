@@ -243,8 +243,10 @@ def render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_colo
         rx_val = min(card_h // 2, 45)
         return f'<g>{grad_defs}<rect x="{card_x}" y="{card_y}" width="{card_w}" height="{card_h}" {fill_attr} stroke="#eb8316" stroke-width="1.5" stroke-opacity="0.6" rx="{rx_val}" /></g>'
     elif text_box_style == "no-box":
+        bg_rect = f'<rect x="{card_x}" y="{card_y}" width="{card_w}" height="{card_h}" {fill_attr} rx="12" />' if box_fill_mode != "default" else ""
         return f'''<g>
           {grad_defs}
+          {bg_rect}
           <rect x="{card_x - 10}" y="{card_y - 10}" width="{card_w + 20}" height="{card_h + 20}" fill="url(#dotGrid)" opacity="0.3" />
         </g>'''
     else:  # corner-cut
@@ -739,6 +741,8 @@ def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_
         "geo_style": geo_style,
         "text_box_style": text_box_style,
         "overlay_mode": overlay_mode,
+        "box_fill_mode": box_fill_mode,
+        "box_grad_dir": box_grad_dir,
         "remove_bg": remove_bg,
         "pos_x": pos_x if pos_x is not None else (custom_coords[0] if custom_coords else None),
         "pos_y": pos_y if pos_y is not None else (custom_coords[1] if custom_coords else None),
