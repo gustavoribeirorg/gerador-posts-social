@@ -187,34 +187,64 @@ def detect_subject_info(img_path):
         print(f"[Aviso] Não foi possível analisar limites da imagem ({e}). Usando layout padrão.")
     return {'cx': 0.5, 'cy': 0.5, 'rel_ymax': 0.7, 'recommended_layout': 'card-bottom'}
 
-def render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color):
-    """Gera a marcação SVG do container/caixa de texto com base no estilo selecionado."""
+def render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color, box_fill_mode="default", box_grad_dir="top-down"):
+    """Gera a marcação SVG do container/caixa de texto com base no estilo, preenchimento e direção do degradê selecionados."""
     card_x = int(card_x)
     card_y = int(card_y)
     card_w = int(card_w)
     card_h = int(card_h)
     
+    grad_defs = ""
+    if box_fill_mode in ("grad-black-trans", "grad-white-trans"):
+        stop_color = "#000000" if box_fill_mode == "grad-black-trans" else "#ffffff"
+        start_opacity = "0.92" if box_fill_mode == "grad-black-trans" else "0.95"
+        
+        if box_grad_dir == "left-right":
+            g_coords = 'x1="0%" y1="0%" x2="100%" y2="0%"'
+        elif box_grad_dir == "right-left":
+            g_coords = 'x1="100%" y1="0%" x2="0%" y2="0%"'
+        elif box_grad_dir == "bottom-up":
+            g_coords = 'x1="0%" y1="100%" x2="0%" y2="0%"'
+        else:  # top-down (default)
+            g_coords = 'x1="0%" y1="0%" x2="0%" y2="100%"'
+            
+        grad_defs = f'''<defs>
+          <linearGradient id="boxGradient" {g_coords}>
+            <stop offset="0%" stop-color="{stop_color}" stop-opacity="{start_opacity}" />
+            <stop offset="70%" stop-color="{stop_color}" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="{stop_color}" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>'''
+        fill_attr = 'fill="url(#boxGradient)"'
+    elif box_fill_mode == "solid":
+        fill_attr = f'fill="{overlay_color}" fill-opacity="0.95"'
+    else:  # default / glass
+        fill_attr = f'fill="{overlay_color}" fill-opacity="0.84"'
+    
     if text_box_style == "rect-glass":
-        return f'<rect x="{card_x}" y="{card_y}" width="{card_w}" height="{card_h}" fill="{overlay_color}" fill-opacity="0.84" stroke="#eb8316" stroke-width="1.5" stroke-opacity="0.7" rx="18" />'
+        return f'<g>{grad_defs}<rect x="{card_x}" y="{card_y}" width="{card_w}" height="{card_h}" {fill_attr} stroke="#eb8316" stroke-width="1.5" stroke-opacity="0.7" rx="18" /></g>'
     elif text_box_style == "band-left":
         bx = 0
         bw = card_x + card_w + 30
         return f'''<g>
-          <rect x="{bx}" y="{card_y}" width="{bw}" height="{card_h}" fill="{overlay_color}" fill-opacity="0.92" />
+          {grad_defs}
+          <rect x="{bx}" y="{card_y}" width="{bw}" height="{card_h}" {fill_attr} />
           <line x1="{bx}" y1="{card_y}" x2="{bx}" y2="{card_y + card_h}" stroke="#eb8316" stroke-width="6" />
           <line x1="{bx}" y1="{card_y + card_h}" x2="{bx + bw}" y2="{card_y + card_h}" stroke="#eb8316" stroke-width="2" opacity="0.5" />
         </g>'''
     elif text_box_style == "badge":
         badge_y = card_y - 8
         return f'''<g>
-          <rect x="{card_x}" y="{card_y}" width="{card_w}" height="{card_h}" fill="{overlay_color}" fill-opacity="0.88" rx="14" />
+          {grad_defs}
+          <rect x="{card_x}" y="{card_y}" width="{card_w}" height="{card_h}" {fill_attr} rx="14" />
           <rect x="{card_x + 24}" y="{badge_y}" width="90" height="16" fill="#eb8316" rx="8" />
         </g>'''
     elif text_box_style == "round-pill":
         rx_val = min(card_h // 2, 45)
-        return f'<rect x="{card_x}" y="{card_y}" width="{card_w}" height="{card_h}" fill="{overlay_color}" fill-opacity="0.86" stroke="#eb8316" stroke-width="1.5" stroke-opacity="0.6" rx="{rx_val}" />'
+        return f'<g>{grad_defs}<rect x="{card_x}" y="{card_y}" width="{card_w}" height="{card_h}" {fill_attr} stroke="#eb8316" stroke-width="1.5" stroke-opacity="0.6" rx="{rx_val}" /></g>'
     elif text_box_style == "no-box":
         return f'''<g>
+          {grad_defs}
           <rect x="{card_x - 10}" y="{card_y - 10}" width="{card_w + 20}" height="{card_h + 20}" fill="url(#dotGrid)" opacity="0.3" />
         </g>'''
     else:  # corner-cut
@@ -222,11 +252,12 @@ def render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_colo
         cy2 = card_y + card_h
         cut = 32
         return f'''<g>
-          <polygon points="{card_x + cut},{card_y} {cx2},{card_y} {cx2},{cy2} {card_x},{cy2} {card_x},{card_y + cut}" fill="{overlay_color}" fill-opacity="0.88" />
+          {grad_defs}
+          <polygon points="{card_x + cut},{card_y} {cx2},{card_y} {cx2},{cy2} {card_x},{cy2} {card_x},{card_y + cut}" {fill_attr} />
           <line x1="{card_x + cut}" y1="{card_y}" x2="{card_x}" y2="{card_y + cut}" stroke="#eb8316" stroke-width="2" opacity="0.8" />
         </g>'''
 
-def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_color="auto", geo_style="auto", remove_bg=False, pos_x=None, pos_y=None, text_box_style=None, overlay_mode=None, pos_w=None, pos_h=None, render_png=False):
+def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_color="auto", geo_style="auto", remove_bg=False, pos_x=None, pos_y=None, text_box_style=None, overlay_mode=None, pos_w=None, pos_h=None, render_png=False, box_fill_mode="default", box_grad_dir="top-down"):
     """
     Gera um post SVG e PNG combinando a imagem da pasta selecionada, o título e o texto de apoio.
     Layouts disponíveis: 'left', 'right', 'bottom', 'center', 'top-left', 'card-bottom', ou coordenadas customizadas 'X,Y' (ex: '400,300').
@@ -435,7 +466,7 @@ def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_
         rect_y = card_y
         rect_w = card_w
         rect_h = card_h
-        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color)
+        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color, box_fill_mode, box_grad_dir)
         grad_coords = 'x1="0%" y1="0%" x2="100%" y2="0%"'
         bar_x = "-26"
         geo_pos_x, geo_pos_y = min(text_x, 560), title_y
@@ -447,7 +478,7 @@ def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_
         divider_transform = f'translate(140, {title_y + bar_height + 55})'
         support_transform = f'translate(140, {title_y + bar_height + 110})'
         card_x, card_y, card_w, card_h = 80, 690, 920, min(540, bar_height + 260 + (len(support_lines) - 1) * 44)
-        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color)
+        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color, box_fill_mode, box_grad_dir)
         bar_x = "-26"
         geo_pos_x, geo_pos_y = 140, 660
     elif layout == "left":
@@ -458,7 +489,7 @@ def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_
         divider_transform = f'translate(100, {title_y + bar_height + 55})'
         support_transform = f'translate(100, {title_y + bar_height + 110})'
         card_x, card_y, card_w, card_h = 40, 230, 660, min(900, bar_height + 260 + (len(support_lines) - 1) * 44)
-        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color)
+        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color, box_fill_mode, box_grad_dir)
         bar_x = "-26"
         geo_pos_x, geo_pos_y = 100, 210
     elif layout == "right":
@@ -469,7 +500,7 @@ def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_
         divider_transform = f'translate(410, {title_y + bar_height + 55})'
         support_transform = f'translate(410, {title_y + bar_height + 110})'
         card_x, card_y, card_w, card_h = 370, 230, 660, min(900, bar_height + 260 + (len(support_lines) - 1) * 44)
-        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color)
+        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color, box_fill_mode, box_grad_dir)
         bar_x = "-26"
         geo_pos_x, geo_pos_y = 410, 210
     elif layout == "center":
@@ -480,7 +511,7 @@ def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_
         divider_transform = f'translate(120, {title_y + bar_height + 55})'
         support_transform = f'translate(120, {title_y + bar_height + 110})'
         card_x, card_y, card_w, card_h = 80, 440, 920, min(750, bar_height + 260 + (len(support_lines) - 1) * 44)
-        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color)
+        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color, box_fill_mode, box_grad_dir)
         bar_x = "-26"
         geo_pos_x, geo_pos_y = 120, 420
     elif layout == "top-left":
@@ -491,7 +522,7 @@ def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_
         divider_transform = f'translate(100, {title_y + bar_height + 55})'
         support_transform = f'translate(100, {title_y + bar_height + 110})'
         card_x, card_y, card_w, card_h = 40, 110, 660, min(600, bar_height + 260 + (len(support_lines) - 1) * 44)
-        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color)
+        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color, box_fill_mode, box_grad_dir)
         bar_x = "-26"
         geo_pos_x, geo_pos_y = 100, 90
     else:  # right (default)
@@ -502,7 +533,7 @@ def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_
         divider_transform = f'translate(410, {title_y + bar_height + 55})'
         support_transform = f'translate(410, {title_y + bar_height + 110})'
         card_x, card_y, card_w, card_h = 370, 230, 660, min(900, bar_height + 260 + (len(support_lines) - 1) * 44)
-        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color)
+        border_rect = render_text_box(text_box_style, card_x, card_y, card_w, card_h, overlay_color, box_fill_mode, box_grad_dir)
         bar_x = "-26"
         geo_pos_x, geo_pos_y = 410, 210
 
@@ -617,6 +648,8 @@ def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_
       <rect x="{geo_pos_x + 310}" y="{geo_pos_y - 23}" width="6" height="6" fill="#eb8316" />
     </g>'''
 
+    main_text_color = "#111111" if box_fill_mode == "grad-white-trans" else "#dcdcdc"
+
     svg_template = f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1080 1350" width="100%" height="100%">
   <defs>
     <style>
@@ -627,7 +660,7 @@ def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_
         font-size: 52px;
         font-weight: 800;
         line-height: 1.15;
-        fill: #dcdcdc;
+        fill: {main_text_color};
       }}
       
       .title-accent {{
@@ -639,7 +672,7 @@ def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_
         font-size: 34px;
         font-weight: 500;
         line-height: 1.42;
-        fill: #dcdcdc;
+        fill: {main_text_color};
       }}
     </style>
     
