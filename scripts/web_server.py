@@ -66,14 +66,23 @@ class PostAppHandler(SimpleHTTPRequestHandler):
         parsed_path = urllib.parse.urlparse(self.path)
         path = parsed_path.path
 
+        # Trata o favicon para evitar erro no servidor
+        if path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+            return
+
         if path in ("/", "/index.html"):
             html_path = os.path.join(SCRIPT_DIR, "web", "index.html")
             if os.path.exists(html_path):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.end_headers()
-                with open(html_path, "rb") as f:
-                    self.wfile.write(f.read())
+                try:
+                    with open(html_path, "rb") as f:
+                        self.wfile.write(f.read())
+                except (ConnectionAbortedError, ConnectionResetError):
+                    pass
                 return
             else:
                 self.send_error(404, "web/index.html não encontrado.")
@@ -84,7 +93,10 @@ class PostAppHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
-            self.wfile.write(json.dumps({"status": "success", "images": images}, ensure_ascii=False).encode('utf-8'))
+            try:
+                self.wfile.write(json.dumps({"status": "success", "images": images}, ensure_ascii=False).encode('utf-8'))
+            except (ConnectionAbortedError, ConnectionResetError):
+                pass
             return
 
         # Serve requested image/file directly from BASE_DIR with URL unquoting
@@ -109,6 +121,8 @@ class PostAppHandler(SimpleHTTPRequestHandler):
                     self.end_headers()
                     self.wfile.write(data)
                     return
+                except (ConnectionAbortedError, ConnectionResetError):
+                    return
                 except Exception as e:
                     print(f"[HEIC CONVERT ERR] {e}")
 
@@ -129,8 +143,11 @@ class PostAppHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", content_type)
             self.end_headers()
-            with open(full_file_path, "rb") as f:
-                self.wfile.write(f.read())
+            try:
+                with open(full_file_path, "rb") as f:
+                    self.wfile.write(f.read())
+            except (ConnectionAbortedError, ConnectionResetError):
+                pass
             return
         else:
             self.send_error(404, f"Arquivo não encontrado: {path}")
@@ -177,6 +194,8 @@ class PostAppHandler(SimpleHTTPRequestHandler):
             remove_bg = bool(data.get("remove_bg", False))
             text_box_style = data.get("text_box_style", "auto")
             overlay_mode = data.get("overlay_mode", "auto")
+            box_fill_mode = data.get("box_fill_mode", "default")
+            box_grad_dir = data.get("box_grad_dir", "top-down")
             grid_col_start = data.get("grid_col_start") or data.get("grid_col")
             grid_row_start = data.get("grid_row_start") or data.get("grid_row")
             grid_col_end = data.get("grid_col_end")
@@ -234,7 +253,9 @@ class PostAppHandler(SimpleHTTPRequestHandler):
                 pos_w=pos_w,
                 pos_h=pos_h,
                 text_box_style=text_box_style,
-                overlay_mode=overlay_mode
+                overlay_mode=overlay_mode,
+                box_fill_mode=box_fill_mode,
+                box_grad_dir=box_grad_dir
             )
 
             # Convert result filepaths to web-accessible relative URIs
@@ -264,6 +285,8 @@ class PostAppHandler(SimpleHTTPRequestHandler):
             geo_style = data.get("geo_style", "auto")
             text_box_style = data.get("text_box_style")
             overlay_mode = data.get("overlay_mode")
+            box_fill_mode = data.get("box_fill_mode", "default")
+            box_grad_dir = data.get("box_grad_dir", "top-down")
             remove_bg = bool(data.get("remove_bg", False))
             pos_x = data.get("pos_x")
             pos_y = data.get("pos_y")
@@ -290,7 +313,9 @@ class PostAppHandler(SimpleHTTPRequestHandler):
                 pos_w=pos_w,
                 pos_h=pos_h,
                 text_box_style=text_box_style,
-                overlay_mode=overlay_mode
+                overlay_mode=overlay_mode,
+                box_fill_mode=box_fill_mode,
+                box_grad_dir=box_grad_dir
             )
 
             result["svg_url"] = result["svg_filename"].replace('\\', '/')
