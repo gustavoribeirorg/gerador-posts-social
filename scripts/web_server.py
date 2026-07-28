@@ -180,6 +180,8 @@ class PostAppHandler(SimpleHTTPRequestHandler):
             self.handle_regenerate(data)
         elif path == "/api/convert-png":
             self.handle_convert_png(data)
+        elif path == "/api/open-in-ide":
+            self.handle_open_in_ide(data)
         else:
             self.send_error(404, "Endpoint não encontrado")
 
@@ -368,8 +370,32 @@ class PostAppHandler(SimpleHTTPRequestHandler):
                 "png_filename": png_basename
             }, ensure_ascii=False).encode('utf-8'))
         except Exception as e:
-            import traceback
-            traceback.print_exc()
+            self.send_response(500)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "error", "message": str(e)}).encode('utf-8'))
+
+    def handle_open_in_ide(self, data):
+        try:
+            svg_path = data.get("svg_filename") or data.get("svg_url")
+            if not svg_path:
+                raise ValueError("Nenhum arquivo SVG especificado.")
+            if not os.path.isabs(svg_path):
+                svg_path = os.path.join(BASE_DIR, svg_path).replace('\\', '/')
+            if not os.path.isfile(svg_path):
+                raise ValueError(f"Arquivo SVG não encontrado: {svg_path}")
+
+            full_path = os.path.abspath(svg_path)
+            if sys.platform == "win32":
+                os.system(f'code "{full_path}"')
+            else:
+                subprocess.Popen(["code", full_path])
+
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "success", "message": f"Abrindo no editor: {full_path}"}).encode('utf-8'))
+        except Exception as e:
             self.send_response(500)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
