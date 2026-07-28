@@ -359,58 +359,73 @@ def build_post(folder_or_image, title_top, support_text, layout="auto", overlay_
     # Processa palavras do título (garantindo que não ultrapasse os limites nem a largura dos cards)
     is_lateral = layout in ("right", "left", "top-left") or (custom_coords and custom_coords[0] > 300 and custom_coords[1] < 600)
     max_title_chars = 18 if is_lateral else 28
-    words = title_top.strip().split()
-    if len(words) >= 4:
-        full_line1 = " ".join(words[:-2])
-        if len(full_line1) <= max_title_chars:
-            line1 = full_line1
-            line2 = " ".join(words[-2:])
-            title_markup = f'<tspan x="0" dy="0">{line1}</tspan><tspan x="0" dy="62" class="title-accent">{line2}</tspan>'
-            bar_height = 110
-        elif len(words) >= 5:
-            mid = (len(words) - 2) // 2
-            line1 = " ".join(words[:mid])
-            line2 = " ".join(words[mid:-2])
-            line3 = " ".join(words[-2:])
-            title_markup = f'<tspan x="0" dy="0">{line1}</tspan><tspan x="0" dy="62">{line2}</tspan><tspan x="0" dy="62" class="title-accent">{line3}</tspan>'
-            bar_height = 160
-        else:
-            mid = len(words) // 2
-            line1 = " ".join(words[:mid])
-            line2 = " ".join(words[mid:-1])
-            line3 = words[-1]
-            title_markup = f'<tspan x="0" dy="0">{line1}</tspan><tspan x="0" dy="62">{line2}</tspan><tspan x="0" dy="62" class="title-accent">{line3}</tspan>'
-            bar_height = 160
-    elif len(words) == 3:
-        if len(words[1]) <= 3 or " ".join(words[1:]).lower() in ("e produtividade", "de precisao", "em foco"):
-            line1 = words[0]
-            line2 = f"{words[1]} {words[2]}"
-            title_markup = f'<tspan x="0" dy="0">{line1}</tspan><tspan x="0" dy="62" class="title-accent">{line2}</tspan>'
-            bar_height = 110
-        else:
-            title_markup = f'<tspan x="0" dy="0">{words[0]}</tspan><tspan x="0" dy="62">{words[1]}</tspan><tspan x="0" dy="62" class="title-accent">{words[2]}</tspan>'
-            bar_height = 160
-    elif len(words) == 2:
-        title_markup = f'<tspan x="0" dy="0">{words[0]}</tspan><tspan x="0" dy="62" class="title-accent">{words[1]}</tspan>'
-        bar_height = 110
-    else:
-        title_markup = f'<tspan x="0" dy="0" class="title-accent">{title_top}</tspan>'
-        bar_height = 55
 
-    # Processa linhas do texto de apoio (garantindo que nunca ultrapasse as margens laterais)
-    support_words = support_text.split()
-    support_lines = []
-    curr_line = []
-    max_chars = 22 if is_lateral else 36
-    for w in support_words:
-        if len(" ".join(curr_line + [w])) <= max_chars:
-            curr_line.append(w)
+    # Verifica se o usuário informou quebras de linha explícitas (enter, \n ou '|')
+    explicit_lines = [l.strip() for l in re.split(r'[\r\n|]|<br\s*/?>', title_top) if l.strip()]
+    if len(explicit_lines) > 1:
+        tspans = []
+        for i, line in enumerate(explicit_lines):
+            dy = 0 if i == 0 else 62
+            cls_attr = ' class="title-accent"' if i == len(explicit_lines) - 1 else ''
+            tspans.append(f'<tspan x="0" dy="{dy}"{cls_attr}>{line}</tspan>')
+        title_markup = "".join(tspans)
+        bar_height = max(55, len(explicit_lines) * 52 + (len(explicit_lines) - 1) * 10)
+    else:
+        words = title_top.strip().split()
+        if len(words) >= 4:
+            full_line1 = " ".join(words[:-2])
+            if len(full_line1) <= max_title_chars:
+                line1 = full_line1
+                line2 = " ".join(words[-2:])
+                title_markup = f'<tspan x="0" dy="0">{line1}</tspan><tspan x="0" dy="62" class="title-accent">{line2}</tspan>'
+                bar_height = 110
+            elif len(words) >= 5:
+                mid = (len(words) - 2) // 2
+                line1 = " ".join(words[:mid])
+                line2 = " ".join(words[mid:-2])
+                line3 = " ".join(words[-2:])
+                title_markup = f'<tspan x="0" dy="0">{line1}</tspan><tspan x="0" dy="62">{line2}</tspan><tspan x="0" dy="62" class="title-accent">{line3}</tspan>'
+                bar_height = 160
+            else:
+                mid = len(words) // 2
+                line1 = " ".join(words[:mid])
+                line2 = " ".join(words[mid:-1])
+                line3 = words[-1]
+                title_markup = f'<tspan x="0" dy="0">{line1}</tspan><tspan x="0" dy="62">{line2}</tspan><tspan x="0" dy="62" class="title-accent">{line3}</tspan>'
+                bar_height = 160
+        elif len(words) == 3:
+            if len(words[1]) <= 3 or " ".join(words[1:]).lower() in ("e produtividade", "de precisao", "em foco"):
+                line1 = words[0]
+                line2 = f"{words[1]} {words[2]}"
+                title_markup = f'<tspan x="0" dy="0">{line1}</tspan><tspan x="0" dy="62" class="title-accent">{line2}</tspan>'
+                bar_height = 110
+            else:
+                title_markup = f'<tspan x="0" dy="0">{words[0]}</tspan><tspan x="0" dy="62">{words[1]}</tspan><tspan x="0" dy="62" class="title-accent">{words[2]}</tspan>'
+                bar_height = 160
+        elif len(words) == 2:
+            title_markup = f'<tspan x="0" dy="0">{words[0]}</tspan><tspan x="0" dy="62" class="title-accent">{words[1]}</tspan>'
+            bar_height = 110
         else:
-            if curr_line:
-                support_lines.append(" ".join(curr_line))
-            curr_line = [w]
-    if curr_line:
-        support_lines.append(" ".join(curr_line))
+            title_markup = f'<tspan x="0" dy="0" class="title-accent">{title_top}</tspan>'
+            bar_height = 55
+
+    # Processa linhas do texto de apoio (aceita quebras explícitas ou faz cálculo automático)
+    if any(c in support_text for c in ('\n', '\r', '|')):
+        support_lines = [l.strip() for l in re.split(r'[\r\n|]|<br\s*/?>', support_text) if l.strip()]
+    else:
+        support_words = support_text.split()
+        support_lines = []
+        curr_line = []
+        max_chars = 22 if is_lateral else 36
+        for w in support_words:
+            if len(" ".join(curr_line + [w])) <= max_chars:
+                curr_line.append(w)
+            else:
+                if curr_line:
+                    support_lines.append(" ".join(curr_line))
+                curr_line = [w]
+        if curr_line:
+            support_lines.append(" ".join(curr_line))
 
     support_markup = "".join([f'<tspan x="0" dy="{38 if i==0 else 44}">{line}</tspan>' for i, line in enumerate(support_lines)])
 
