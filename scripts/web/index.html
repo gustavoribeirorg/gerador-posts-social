@@ -1138,12 +1138,6 @@
           </svg>
           Abrir / Baixar SVG
         </a>
-        <button id="btn-open-ide" class="btn-secondary" onclick="openInIDE()" style="border-color: var(--accent-orange); color: var(--accent-orange);">
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
-          </svg>
-          Abrir no Editor (IDE)
-        </button>
       </div>
 
       <!-- Painel de Edição Fina de Texto & Dimensão da Caixa de Texto -->
@@ -1772,28 +1766,6 @@
       } finally {
         btn.disabled = false;
         btn.innerHTML = originalHTML;
-      }
-    }
-
-    async function openInIDE() {
-      if (!currentPostData || (!currentPostData.svg_filename && !currentPostData.svg_url)) {
-        alert("Nenhum post gerado para abrir no editor.");
-        return;
-      }
-      try {
-        const svgFile = currentPostData.svg_filename || currentPostData.svg_url;
-        const res = await fetch('/api/open-in-ide', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ svg_filename: svgFile })
-        });
-        const json = await res.json();
-        if (json.status !== 'success') {
-          alert("Erro ao abrir no editor: " + json.message);
-        }
-      } catch (err) {
-        console.error(err);
-        alert("Falha ao se comunicar com o servidor.");
       }
     }
 
