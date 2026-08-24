@@ -505,9 +505,46 @@
               <input type="file" id="input-file" accept="image/jpeg,image/png,image/webp,image/svg+xml" style="display: none;">
             </div>
           </div>
-          <div class="info-badge">
+          <div class="info-badge" style="margin-bottom: 14px;">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4m0-4h.01"></path></svg>
             Dica: Sua imagem é processada localmente na memória do seu navegador.
+          </div>
+
+          <!-- CONTROLES DE ENQUADRAMENTO DA FOTO (POSIÇÃO & ZOOM) -->
+          <div class="grid-config-card">
+            <label style="margin-bottom: 10px; color: var(--accent-orange); font-weight: 600; display:flex; align-items:center; gap:6px;">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+              Enquadramento da Foto (Posição & Zoom):
+            </label>
+
+            <div class="form-group" style="margin-bottom: 10px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <label for="input-img-offset-x" style="font-size:12px; margin-bottom:0;">Posição Horizontal (X):</label>
+                <span id="lbl-img-offset-x" style="font-size:12px; color:var(--accent-cyan); font-weight:600;">0px</span>
+              </div>
+              <input type="range" id="input-img-offset-x" min="-500" max="500" value="0" step="5" oninput="updateLivePost()">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 10px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <label for="input-img-offset-y" style="font-size:12px; margin-bottom:0;">Posição Vertical (Y):</label>
+                <span id="lbl-img-offset-y" style="font-size:12px; color:var(--accent-cyan); font-weight:600;">0px</span>
+              </div>
+              <input type="range" id="input-img-offset-y" min="-500" max="500" value="0" step="5" oninput="updateLivePost()">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 12px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <label for="input-img-zoom" style="font-size:12px; margin-bottom:0;">Zoom / Escala da Foto:</label>
+                <span id="lbl-img-zoom" style="font-size:12px; color:var(--accent-cyan); font-weight:600;">100%</span>
+              </div>
+              <input type="range" id="input-img-zoom" min="1.0" max="2.5" value="1.0" step="0.05" oninput="updateLivePost()">
+            </div>
+
+            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; width: 100%;" onclick="resetImgFraming()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+              Redefinir Enquadramento
+            </button>
           </div>
         </div>
 
@@ -517,7 +554,7 @@
           <div class="label-hint" style="margin-bottom: 12px;">Clique em 2 pontos na imagem abaixo para definir a caixa do texto.</div>
 
           <div class="img-preview-container" id="img-overlay-wrapper">
-            <img id="bg-img-preview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1080' height='1350' viewBox='0 0 1080 1350'><rect width='1080' height='1350' fill='%23121822'/><text x='540' y='675' font-family='sans-serif' font-size='32' fill='%238e95a2' text-anchor='middle'>Aguardando upload de imagem...</text></svg>" alt="Fundo">
+            <div id="bg-svg-preview-container" style="width:100%; height:100%; position:absolute; top:0; left:0; pointer-events:none;"></div>
             
             <div class="grid-overlay-matrix" id="grid-overlay-matrix" onmousemove="onImageGridMouseMove(event)" onclick="onImageGridClick(event)" onmouseleave="onImageGridMouseLeave()"></div>
             <div class="grid-range-rect" id="grid-range-rect"></div>
@@ -561,12 +598,13 @@
         <div class="form-group">
           <label for="input-title">Título Principal (Destaque em Laranja na última linha/palavra):</label>
           <input type="text" id="input-title" value="IMPRESSORA 3D DE ALTA PRECISÃO" placeholder="Ex: IMPRESSORA 3D | DE ALTA PRECISÃO" oninput="updateLivePost()">
-          <span class="label-hint">Use <code>|</code> para forçar quebra de linha explícita.</span>
+          <span class="label-hint">Use <code>/</code> ou <code>|</code> para forçar quebra de linha explícita.</span>
         </div>
 
         <div class="form-group">
           <label for="input-support">Texto de Apoio (Descrição):</label>
-          <textarea id="input-support" placeholder="Digite o texto descritivo do post..." oninput="updateLivePost()">Velocidade surpreendente e resolução impecável para suas peças técnicas e protótipos.</textarea>
+          <textarea id="input-support" placeholder="Ex: Velocidade surpreendente / Resolução impecável para suas peças." oninput="updateLivePost()">Velocidade surpreendente / Resolução impecável para suas peças técnicas e protótipos.</textarea>
+          <span class="label-hint">Use <code>/</code> ou <code>|</code> ou Enter para forçar quebras de linha explícitas.</span>
         </div>
       </div>
 
@@ -774,7 +812,6 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         currentUploadedImageSrc = e.target.result;
-        document.getElementById('bg-img-preview').src = currentUploadedImageSrc;
         updateLivePost();
       };
       reader.readAsDataURL(file);
@@ -905,6 +942,13 @@
       return { posX, posY, posW, posH };
     }
 
+    function resetImgFraming() {
+      document.getElementById('input-img-offset-x').value = 0;
+      document.getElementById('input-img-offset-y').value = 0;
+      document.getElementById('input-img-zoom').value = 1.0;
+      updateLivePost();
+    }
+
     /* Atualiza o Preview SVG em Tempo Real */
     function updateLivePost() {
       const titleTop = document.getElementById('input-title').value || "NOVO EQUIPAMENTO";
@@ -915,6 +959,14 @@
       const geoStyle = document.getElementById('select-geo-style').value;
       const overlayColor = document.getElementById('select-overlay-color').value;
       const overlayMode = document.getElementById('select-overlay-mode').value;
+
+      const imgOffsetX = parseFloat(document.getElementById('input-img-offset-x').value) || 0;
+      const imgOffsetY = parseFloat(document.getElementById('input-img-offset-y').value) || 0;
+      const imgZoom = parseFloat(document.getElementById('input-img-zoom').value) || 1.0;
+
+      document.getElementById('lbl-img-offset-x').innerText = `${imgOffsetX > 0 ? '+' : ''}${imgOffsetX}px`;
+      document.getElementById('lbl-img-offset-y').innerText = `${imgOffsetY > 0 ? '+' : ''}${imgOffsetY}px`;
+      document.getElementById('lbl-img-zoom').innerText = `${Math.round(imgZoom * 100)}%`;
 
       const { posX, posY, posW, posH } = getGridCoordinates();
 
@@ -931,11 +983,21 @@
         posX: posX,
         posY: posY,
         posW: posW,
-        posH: posH
+        posH: posH,
+        imgOffsetX: imgOffsetX,
+        imgOffsetY: imgOffsetY,
+        imgZoom: imgZoom
       });
 
+      const bgSvgContainer = document.getElementById('bg-svg-preview-container');
+      if (bgSvgContainer) {
+        bgSvgContainer.innerHTML = currentSVGString;
+      }
+
       const wrapper = document.getElementById('preview-wrapper');
-      wrapper.innerHTML = currentSVGString;
+      if (wrapper) {
+        wrapper.innerHTML = currentSVGString;
+      }
     }
 
     /* Exportação de SVG em Arquivo Vetorial */

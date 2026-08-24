@@ -115,8 +115,15 @@ const PostGenerator = (() => {
       posX = null,
       posY = null,
       posW = null,
-      posH = null
+      posH = null,
+      imgOffsetX = 0,
+      imgOffsetY = 0,
+      imgZoom = 1.0
     } = config;
+
+    imgOffsetX = parseFloat(imgOffsetX) || 0;
+    imgOffsetY = parseFloat(imgOffsetY) || 0;
+    imgZoom = parseFloat(imgZoom) || 1.0;
 
     // Resolução de estilo 'auto'
     if (!layout || layout === "auto") layout = "card-bottom";
@@ -152,7 +159,7 @@ const PostGenerator = (() => {
     // Processa linhas do título
     let titleMarkup = "";
     let barHeight = 55;
-    const explicitLines = titleTop.split(/[\r\n|]|<br\s*\/?>/i).map(l => l.trim()).filter(l => l);
+    const explicitLines = titleTop.split(/[\r\n|/]|<br\s*\/?>/i).map(l => l.trim()).filter(l => l);
 
     if (explicitLines.length > 1) {
       const tspans = explicitLines.map((line, i) => {
@@ -193,10 +200,10 @@ const PostGenerator = (() => {
       }
     }
 
-    // Processa texto de apoio
+    // Processa texto de apoio (permite quebra por barra /, pipe |, Enter ou <br>)
     let supportLines = [];
-    if (/[\r\n|]|<br\s*\/?>/i.test(supportText)) {
-      supportLines = supportText.split(/[\r\n|]|<br\s*\/?>/i).map(l => l.trim()).filter(l => l);
+    if (/[\r\n|/]|<br\s*\/?>/i.test(supportText)) {
+      supportLines = supportText.split(/[\r\n|/]|<br\s*\/?>/i).map(l => l.trim()).filter(l => l);
     } else {
       const supportWords = supportText.trim().split(/\s+/);
       let currLine = [];
@@ -238,26 +245,21 @@ const PostGenerator = (() => {
     if (customCoords) {
       const [cxVal, cyVal] = customCoords;
       if (customBox) {
-        cardW = Math.max(360, Math.min(customBox[0], 960));
+        cardW = customBox[0];
         cardH = Math.max(borderH, customBox[1]);
-        cardX = Math.max(40, Math.min(cxVal, 1040 - cardW));
-        cardY = Math.max(40, Math.min(cyVal, 1290 - cardH));
+        cardX = cxVal;
+        cardY = cyVal;
       } else {
-        if (cxVal > 540) {
-          cardW = Math.min(640, cxVal - 40);
-          cardX = Math.max(60, cxVal - cardW);
-        } else {
-          cardX = Math.max(40, cxVal - 40);
-          cardW = Math.min(1020 - cardX, 680);
-        }
-        cardY = Math.max(40, Math.min(cyVal - 40, 1290 - borderH));
+        cardW = Math.min(1080 - cxVal, 680);
+        cardX = cxVal;
+        cardY = cyVal;
         cardH = borderH;
       }
       const textX = cardX + 40;
-      titleY = cardY + 60;
+      titleY = cardY + 50;
       titleTransform = `translate(${textX}, ${titleY})`;
-      dividerTransform = `translate(${textX}, ${titleY + barHeight + 30})`;
-      supportTransform = `translate(${textX}, ${titleY + barHeight + 75})`;
+      dividerTransform = `translate(${textX}, ${titleY + barHeight + 25})`;
+      supportTransform = `translate(${textX}, ${titleY + barHeight + 65})`;
       rectX = cardX; rectY = cardY; rectW = cardW; rectH = cardH;
       gradCoords = 'x1="0%" y1="0%" x2="100%" y2="0%"';
       geoPosX = Math.min(textX, 560); geoPosY = titleY;
@@ -377,10 +379,18 @@ const PostGenerator = (() => {
 
     const mainTextColor = boxFillMode === "grad-white-trans" ? "#111111" : "#dcdcdc";
 
-    const imageElement = imageSrc ? `<image href="${imageSrc}" x="${imgXOffset}" y="0" width="1080" height="1350" preserveAspectRatio="${imgPreserveAspect}" />` : `<rect width="1080" height="1350" fill="#121822" />`;
+    const imageElement = imageSrc ? `<g clip-path="url(#bgFrameClip)">
+    <g transform="translate(${imgOffsetX}, ${imgOffsetY}) scale(${imgZoom})" transform-origin="540 675">
+      <image href="${imageSrc}" x="${imgXOffset}" y="0" width="1080" height="1350" preserveAspectRatio="${imgPreserveAspect}" />
+    </g>
+  </g>` : `<rect width="1080" height="1350" fill="#121822" />`;
 
     return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1080 1350" width="100%" height="100%">
   <defs>
+    <clipPath id="bgFrameClip">
+      <rect x="0" y="0" width="1080" height="1350" />
+    </clipPath>
+
     <style>
       @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&amp;display=swap');
       
