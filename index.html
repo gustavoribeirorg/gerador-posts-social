@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Posts SVG/PNG (100% Client-Side JS) | Done 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #080c10;
+      --card-bg: rgba(20, 26, 36, 0.75);
+      --card-border: rgba(235, 131, 22, 0.25);
+      --accent-orange: #eb8316;
+      --accent-orange-hover: #ff9426;
+      --accent-cyan: #00d2ff;
+      --text-main: #dcdcdc;
+      --text-muted: #8e95a2;
+      --slate-dark: #121822;
+      --input-bg: #0d121a;
+      --input-border: #222d3d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(235, 131, 22, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(0, 210, 255, 0.05) 0%, transparent 40%);
+    }
+
+    header {
+      max-width: 1140px;
+      margin: 0 auto 24px auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--accent-orange), #b85d00);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 4px 14px rgba(235, 131, 22, 0.4);
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 span {
+      color: var(--accent-orange);
+    }
+
+    .badge-client {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      background: rgba(0, 210, 255, 0.15);
+      border: 1px solid rgba(0, 210, 255, 0.3);
+      color: var(--accent-cyan);
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Container Principal */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--input-border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent-orange);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-row-3col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 850px) {
+      .form-row-2col, .form-row-3col, .side-by-side-row {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .label-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      background-color: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 0 3px rgba(235, 131, 22, 0.2);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    /* Upload Box / Dropzone */
+    .upload-zone {
+      border: 2px dashed var(--card-border);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      background: rgba(13, 18, 26, 0.6);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent-orange);
+      background: rgba(235, 131, 22, 0.08);
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px auto;
+      color: var(--accent-orange);
+    }
+
+    .upload-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .upload-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Linha Lado a Lado: Imagem de Fundo (Esq) vs Grid Reference (Dir) */
+    .side-by-side-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .image-picker-box {
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--slate-dark);
+    }
+
+    .img-preview-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .img-preview-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Overlay do Grid Reference 10x13 */
+    .grid-overlay-matrix {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(13, 1fr);
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    .grid-cell {
+      border: 1px stroke rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+      position: relative;
+      transition: background 0.15s;
+    }
+
+    .grid-cell:hover {
+      background: rgba(235, 131, 22, 0.35);
+    }
+
+    .grid-cell.selected-range {
+      background: rgba(0, 210, 255, 0.35);
+      box-shadow: inset 0 0 0 1.5px var(--accent-cyan);
+    }
+
+    .grid-cell.selected-start {
+      background: rgba(235, 131, 22, 0.6) !important;
+      box-shadow: inset 0 0 0 2px #fff !important;
+    }
+
+    .grid-cell-label {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+    }
+
+    /* Tooltip Hover */
+    .grid-hover-tooltip {
+      position: absolute;
+      padding: 4px 8px;
+      background: rgba(8, 12, 16, 0.95);
+      border: 1px solid var(--accent-orange);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      pointer-events: none;
+      transform: translate(-50%, -120%);
+      white-space: nowrap;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Caixa Interativa no Grid */
+    .grid-range-rect {
+      position: absolute;
+      border: 2px dashed var(--accent-cyan);
+      background: rgba(0, 210, 255, 0.15);
+      pointer-events: none;
+      z-index: 10;
+      transition: all 0.1s ease;
+      border-radius: 4px;
+    }
+
+    /* Grid Reference Form Area */
+    .grid-config-card {
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .grid-coords-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Seção de Live Preview & Ações */
+    .preview-section {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .preview-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: #0d121a;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--input-border);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-wrapper svg,
+    .preview-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+      border: none;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-orange), #d16b00);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(235, 131, 22, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent-orange-hover), #eb8316);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(235, 131, 22, 0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid var(--input-border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #00b4db, #0083b0);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 180, 219, 0.35);
+    }
+
+    .btn-cyan:hover {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0, 210, 255, 0.5);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .info-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">3D</div>
+      <div>
+        <h1>Gerador de Posts <span>Done 3D</span></h1>
+        <div class="subtitle">Criador de posts vetoriais 4:5 (1080x1350px) para redes sociais</div>
+      </div>
+    </div>
+    <div class="badge-client">⚡ 100% Client-Side JS</div>
+  </header>
+
+  <main class="container">
+
+    <!-- CARD 1: UPLOAD DE IMAGEM & DIAGRAMAÇÃO GRID REFERENCE -->
+    <div class="card">
+      <div class="card-title">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+        1. Imagem de Fundo & Diagramação (Grid Reference)
+      </div>
+
+      <div class="side-by-side-row">
+        
+        <!-- LADO ESQUERDO: UPLOAD DA IMAGEM -->
+        <div>
+          <div class="form-group">
+            <label>Selecione ou Arraste sua Imagem de Fundo:</label>
+            <div class="upload-zone" id="dropzone" onclick="document.getElementById('input-file').click()">
+              <svg class="upload-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+              </svg>
+              <div class="upload-title">Clique ou arraste uma foto aqui</div>
+              <div class="upload-sub">Suporta arquivos JPG, PNG, WebP e SVG</div>
+              <input type="file" id="input-file" accept="image/jpeg,image/png,image/webp,image/svg+xml" style="display: none;">
+            </div>
+          </div>
+          <div class="info-badge">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4m0-4h.01"></path></svg>
+            Dica: Sua imagem é processada localmente na memória do seu navegador.
+          </div>
+        </div>
+
+        <!-- LADO DIREITO: INTERACTIVE GRID REFERENCE INTERFACE -->
+        <div class="image-picker-box">
+          <label style="margin-bottom: 8px;">Posicionamento do Texto na Foto (Grid A-J / 1-13):</label>
+          <div class="label-hint" style="margin-bottom: 12px;">Clique em 2 pontos na imagem abaixo para definir a caixa do texto.</div>
+
+          <div class="img-preview-container" id="img-overlay-wrapper">
+            <img id="bg-img-preview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1080' height='1350' viewBox='0 0 1080 1350'><rect width='1080' height='1350' fill='%23121822'/><text x='540' y='675' font-family='sans-serif' font-size='32' fill='%238e95a2' text-anchor='middle'>Aguardando upload de imagem...</text></svg>" alt="Fundo">
+            
+            <div class="grid-overlay-matrix" id="grid-overlay-matrix" onmousemove="onImageGridMouseMove(event)" onclick="onImageGridClick(event)" onmouseleave="onImageGridMouseLeave()"></div>
+            <div class="grid-range-rect" id="grid-range-rect"></div>
+            <div class="grid-hover-tooltip" id="grid-hover-tooltip">A1</div>
+          </div>
+
+          <div class="grid-config-card" style="margin-top: 14px;">
+            <div class="grid-coords-row">
+              <div>
+                <label>Célula Inicial (Topo-Esq):</label>
+                <div style="display:flex; gap:6px;">
+                  <select id="select-start-col" onchange="onManualGridSelect()"></select>
+                  <select id="select-start-row" onchange="onManualGridSelect()"></select>
+                </div>
+              </div>
+              <div>
+                <label>Célula Final (Base-Dir):</label>
+                <div style="display:flex; gap:6px;">
+                  <select id="select-end-col" onchange="onManualGridSelect()"></select>
+                  <select id="select-end-row" onchange="onManualGridSelect()"></select>
+                </div>
+              </div>
+            </div>
+            <div class="info-badge">
+              Coordenadas atuais: <strong id="lbl-coord-bounds" style="color:var(--accent-cyan); margin-left:4px;">A1 : J4</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CARD 2: CONTEÚDO DO POST & ESTILOS VISUAIS -->
+    <div class="card">
+      <div class="card-title">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+        2. Textos e Estilização Visual
+      </div>
+
+      <div class="form-row-2col">
+        <div class="form-group">
+          <label for="input-title">Título Principal (Destaque em Laranja na última linha/palavra):</label>
+          <input type="text" id="input-title" value="IMPRESSORA 3D DE ALTA PRECISÃO" placeholder="Ex: IMPRESSORA 3D | DE ALTA PRECISÃO" oninput="updateLivePost()">
+          <span class="label-hint">Use <code>|</code> para forçar quebra de linha explícita.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="input-support">Texto de Apoio (Descrição):</label>
+          <textarea id="input-support" placeholder="Digite o texto descritivo do post..." oninput="updateLivePost()">Velocidade surpreendente e resolução impecável para suas peças técnicas e protótipos.</textarea>
+        </div>
+      </div>
+
+      <div class="form-row-3col">
+        <div class="form-group">
+          <label for="select-text-box-style">Estilo do Container de Texto:</label>
+          <select id="select-text-box-style" onchange="updateLivePost()">
+            <option value="rect-glass" selected>Retângulo Glassmorphism (Borda Laranja)</option>
+            <option value="band-left">Faixa Lateral Esquerda</option>
+            <option value="badge">Badge/Pílula de Topo</option>
+            <option value="round-pill">Pílula com Cantos Arredondados</option>
+            <option value="corner-cut">Retângulo com Canto Cortado</option>
+            <option value="no-box">Sem Caixa (Drop-shadow + Pontilhado)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="select-box-fill-mode">Preenchimento da Caixa:</label>
+          <select id="select-box-fill-mode" onchange="updateLivePost()">
+            <option value="default" selected>Padronizado (Vidro Semi-Transparente)</option>
+            <option value="solid">Sólido Opaco</option>
+            <option value="grad-black-trans">Degradê Escuro Transparente</option>
+            <option value="grad-white-trans">Degradê Claro Transparente</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="select-box-grad-dir">Direção do Degradê da Caixa:</label>
+          <select id="select-box-grad-dir" onchange="updateLivePost()">
+            <option value="top-down" selected>De Cima para Baixo</option>
+            <option value="bottom-up">De Baixo para Cima</option>
+            <option value="left-right">Da Esquerda para Direita</option>
+            <option value="right-left">Da Direita para Esquerda</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-3col">
+        <div class="form-group">
+          <label for="select-geo-style">Padrão Geométrico Decorativo:</label>
+          <select id="select-geo-style" onchange="updateLivePost()">
+            <option value="precision" selected>Precision (Mira + Círculos Técnicos)</option>
+            <option value="frame">Frame (Cantoneiras Estruturais)</option>
+            <option value="card">Glass Card (Pontos Decorativos)</option>
+            <option value="lines">Minimal Lines (Linhas Tracejadas)</option>
+            <option value="tech-hex">Tech Hex (Hexágonos Técnicos)</option>
+            <option value="minimal-dots">Minimal Dots (Grade de Pontos)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="select-overlay-color">Tom do Fundo / Escurecimento:</label>
+          <select id="select-overlay-color" onchange="updateLivePost()">
+            <option value="#080c10" selected>Escuro Padrão (#080c10)</option>
+            <option value="#000000">Preto Puro (#000000)</option>
+            <option value="#0a0d12">Azul Noturno (#0a0d12)</option>
+            <option value="#0f141d">Slate Técnico (#0f141d)</option>
+            <option value="#140e0a">Café Grafite (#140e0a)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="select-overlay-mode">Modo do Contrast Overlay:</label>
+          <select id="select-overlay-mode" onchange="updateLivePost()">
+            <option value="gradient" selected>Degradê Suave de Contraste</option>
+            <option value="solid">Bloco Sólido</option>
+            <option value="card-glass">Glassmorphism Transparente</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3: PREVIEW AO VIVO & EXPORTAÇÃO -->
+    <div class="card">
+      <div class="card-title">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+        3. Preview em Tempo Real & Exportação
+      </div>
+
+      <div class="preview-section">
+        <div class="preview-wrapper" id="preview-wrapper">
+          <!-- O SVG é inserido dinamicamente aqui -->
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="info-badge" style="padding:12px; font-size:13px; line-height:1.5;">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <strong>Formato Pro 4:5:</strong> Prontinho para publicar no Instagram, LinkedIn ou Facebook (1080x1350px).
+          </div>
+
+          <button id="btn-download-png" class="btn btn-cyan" onclick="downloadPNG()">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Exportar PNG (High-Res 1080x1350)
+          </button>
+
+          <button id="btn-download-svg" class="btn btn-secondary" onclick="downloadSVG()">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            Baixar SVG Vetorial
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/post_generator.js"></script>
+  <script>
+    const COLS_LIST = PostGenerator.COLS_LIST;
+    let currentUploadedImageSrc = "";
+    let currentSVGString = "";
+
+    // Estado do Grid Range: Colunas A-J e Linhas 1-13
+    let startCol = 'A';
+    let startRow = 1;
+    let endCol = 'J';
+    let endRow = 4;
+    let clickCount = 0;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initGridSelectors();
+      initDropzone();
+      updateGridSelectionUI();
+      updateLivePost();
+    });
+
+    function initGridSelectors() {
+      const selectStartCol = document.getElementById('select-start-col');
+      const selectEndCol = document.getElementById('select-end-col');
+      const selectStartRow = document.getElementById('select-start-row');
+      const selectEndRow = document.getElementById('select-end-row');
+
+      selectStartCol.innerHTML = '';
+      selectEndCol.innerHTML = '';
+      COLS_LIST.forEach(c => {
+        selectStartCol.add(new Option(c, c));
+        selectEndCol.add(new Option(c, c));
+      });
+
+      selectStartRow.innerHTML = '';
+      selectEndRow.innerHTML = '';
+      for (let r = 1; r <= 13; r++) {
+        selectStartRow.add(new Option(r, r));
+        selectEndRow.add(new Option(r, r));
+      }
+
+      selectStartCol.value = startCol;
+      selectStartRow.value = startRow;
+      selectEndCol.value = endCol;
+      selectEndRow.value = endRow;
+
+      // Monta as células transparentes da matriz overlay
+      const matrix = document.getElementById('grid-overlay-matrix');
+      matrix.innerHTML = '';
+      for (let r = 1; r <= 13; r++) {
+        COLS_LIST.forEach(c => {
+          const cell = document.createElement('div');
+          cell.className = 'grid-cell';
+          cell.dataset.col = c;
+          cell.dataset.row = r;
+
+          const label = document.createElement('span');
+          label.className = 'grid-cell-label';
+          label.innerText = `${c}${r}`;
+          cell.appendChild(label);
+
+          matrix.appendChild(cell);
+        });
+      }
+    }
+
+    function initDropzone() {
+      const dropzone = document.getElementById('dropzone');
+      const inputFile = document.getElementById('input-file');
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dragover');
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          handleFileSelect(e.dataTransfer.files[0]);
+        }
+      });
+
+      inputFile.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          handleFileSelect(e.target.files[0]);
+        }
+      });
+    }
+
+    function handleFileSelect(file) {
+      if (!file.type.startsWith('image/')) {
+        alert('Por favor, selecione um arquivo de imagem válido (JPG, PNG, WebP ou SVG).');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        currentUploadedImageSrc = e.target.result;
+        document.getElementById('bg-img-preview').src = currentUploadedImageSrc;
+        updateLivePost();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* Eventos de Interação com o Grid de Imagem */
+    function onImageGridClick(event) {
+      const wrapper = document.getElementById('img-overlay-wrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const clickX = event.clientX - rect.left;
+      const clickY = event.clientY - rect.top;
+
+      const colIdx = Math.min(9, Math.max(0, Math.floor((clickX / rect.width) * 10)));
+      const rowIdx = Math.min(13, Math.max(1, Math.floor((clickY / rect.height) * 13) + 1));
+
+      const col = COLS_LIST[colIdx];
+      const row = rowIdx;
+
+      if (clickCount === 0) {
+        startCol = col;
+        startRow = row;
+        endCol = col;
+        endRow = row;
+        clickCount = 1;
+      } else {
+        const colIdx1 = COLS_LIST.indexOf(startCol);
+        const colIdx2 = COLS_LIST.indexOf(col);
+        const minColIdx = Math.min(colIdx1, colIdx2);
+        const maxColIdx = Math.max(colIdx1, colIdx2);
+
+        const minRow = Math.min(startRow, row);
+        const maxRow = Math.max(startRow, row);
+
+        startCol = COLS_LIST[minColIdx];
+        startRow = minRow;
+        endCol = COLS_LIST[maxColIdx];
+        endRow = maxRow;
+        clickCount = 0;
+      }
+
+      document.getElementById('select-start-col').value = startCol;
+      document.getElementById('select-start-row').value = startRow;
+      document.getElementById('select-end-col').value = endCol;
+      document.getElementById('select-end-row').value = endRow;
+
+      updateGridSelectionUI();
+      updateLivePost();
+    }
+
+    function onImageGridMouseMove(event) {
+      const wrapper = document.getElementById('img-overlay-wrapper');
+      const tooltip = document.getElementById('grid-hover-tooltip');
+      if (!wrapper || !tooltip) return;
+
+      const rect = wrapper.getBoundingClientRect();
+      const mouseX = event.clientX - rect.left;
+      const mouseY = event.clientY - rect.top;
+
+      const colIdx = Math.min(9, Math.max(0, Math.floor((mouseX / rect.width) * 10)));
+      const rowIdx = Math.min(13, Math.max(1, Math.floor((mouseY / rect.height) * 13) + 1));
+
+      const col = COLS_LIST[colIdx];
+      const row = rowIdx;
+
+      tooltip.innerText = `${col}${row} (Clique p/ selecionar)`;
+      tooltip.style.left = `${mouseX}px`;
+      tooltip.style.top = `${mouseY}px`;
+      tooltip.style.display = 'block';
+    }
+
+    function onImageGridMouseLeave() {
+      const tooltip = document.getElementById('grid-hover-tooltip');
+      if (tooltip) tooltip.style.display = 'none';
+    }
+
+    function onManualGridSelect() {
+      startCol = document.getElementById('select-start-col').value;
+      startRow = parseInt(document.getElementById('select-start-row').value);
+      endCol = document.getElementById('select-end-col').value;
+      endRow = parseInt(document.getElementById('select-end-row').value);
+      updateGridSelectionUI();
+      updateLivePost();
+    }
+
+    function updateGridSelectionUI() {
+      const colIdx1 = COLS_LIST.indexOf(startCol);
+      const colIdx2 = COLS_LIST.indexOf(endCol);
+      const minColIdx = Math.min(colIdx1, colIdx2);
+      const maxColIdx = Math.max(colIdx1, colIdx2);
+      const minRow = Math.min(startRow, endRow);
+      const maxRow = Math.max(startRow, endRow);
+
+      const rangeRect = document.getElementById('grid-range-rect');
+      if (rangeRect) {
+        const leftPercent = (minColIdx / 10) * 100;
+        const topPercent = ((minRow - 1) / 13) * 100;
+        const widthPercent = ((maxColIdx - minColIdx + 1) / 10) * 100;
+        const heightPercent = ((maxRow - minRow + 1) / 13) * 100;
+
+        rangeRect.style.left = `${leftPercent}%`;
+        rangeRect.style.top = `${topPercent}%`;
+        rangeRect.style.width = `${widthPercent}%`;
+        rangeRect.style.height = `${heightPercent}%`;
+      }
+
+      document.getElementById('lbl-coord-bounds').innerText = `${startCol}${startRow} : ${endCol}${endRow}`;
+    }
+
+    /* Cálculo de Coordenadas XY para o PostGenerator */
+    function getGridCoordinates() {
+      const colIdx1 = COLS_LIST.indexOf(startCol);
+      const colIdx2 = COLS_LIST.indexOf(endCol);
+      const minColIdx = Math.min(colIdx1, colIdx2);
+      const maxColIdx = Math.max(colIdx1, colIdx2);
+
+      const minRow = Math.min(startRow, endRow);
+      const maxRow = Math.max(startRow, endRow);
+
+      const colW = 108.0;
+      const rowH = 1350.0 / 13.0;
+
+      const posX = Math.round(minColIdx * colW);
+      const posY = Math.round((minRow - 1) * rowH);
+      const posW = Math.round((maxColIdx - minColIdx + 1) * colW);
+      const posH = Math.round((maxRow - minRow + 1) * rowH);
+
+      return { posX, posY, posW, posH };
+    }
+
+    /* Atualiza o Preview SVG em Tempo Real */
+    function updateLivePost() {
+      const titleTop = document.getElementById('input-title').value || "NOVO EQUIPAMENTO";
+      const supportText = document.getElementById('input-support').value || "";
+      const textBoxStyle = document.getElementById('select-text-box-style').value;
+      const boxFillMode = document.getElementById('select-box-fill-mode').value;
+      const boxGradDir = document.getElementById('select-box-grad-dir').value;
+      const geoStyle = document.getElementById('select-geo-style').value;
+      const overlayColor = document.getElementById('select-overlay-color').value;
+      const overlayMode = document.getElementById('select-overlay-mode').value;
+
+      const { posX, posY, posW, posH } = getGridCoordinates();
+
+      currentSVGString = PostGenerator.generateSVG({
+        imageSrc: currentUploadedImageSrc,
+        titleTop: titleTop,
+        supportText: supportText,
+        textBoxStyle: textBoxStyle,
+        boxFillMode: boxFillMode,
+        boxGradDir: boxGradDir,
+        geoStyle: geoStyle,
+        overlayColor: overlayColor,
+        overlayMode: overlayMode,
+        posX: posX,
+        posY: posY,
+        posW: posW,
+        posH: posH
+      });
+
+      const wrapper = document.getElementById('preview-wrapper');
+      wrapper.innerHTML = currentSVGString;
+    }
+
+    /* Exportação de SVG em Arquivo Vetorial */
+    function downloadSVG() {
+      if (!currentSVGString) return;
+      const titleText = document.getElementById('input-title').value || "post";
+      const fileName = `${new Date().toISOString().slice(0, 10)}-${PostGenerator.slugify(titleText)}.svg`;
+      const blob = new Blob([currentSVGString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /* Exportação para PNG com Aguardo de Fontes Poppins */
+    async function downloadPNG() {
+      if (!currentSVGString) return;
+      const btn = document.getElementById('btn-download-png');
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Aguardando fontes Poppins...';
+
+      try {
+        const titleText = document.getElementById('input-title').value || "post";
+        await PostGenerator.exportSVGToPNG(currentSVGString, titleText);
+      } catch (err) {
+        console.error('Erro na conversão para PNG:', err);
+        alert('Falha ao exportar imagem em PNG.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+      }
+    }
+  </script>
+</body>
+
+</html>

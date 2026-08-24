@@ -12,6 +12,7 @@ venv/
 .gemini/
 .agents/
 *.code-workspace
+docs/
 
 # Temporary & State files
 used_images.json

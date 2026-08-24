@@ -1,76 +1,34 @@
-# 🚀 Gerador de Posts Redes Sociais 4:5 (Vetor SVG & PNG)
+# 🚀 Gerador de Posts Redes Sociais 4:5 (100% Client-Side JavaScript)
 
 > 🤖 **Nota de Desenvolvimento:** Este projeto foi totalmente planejado, desenvolvido e aprimorado com **Inteligência Artificial (IA)** através do assistente agentórico **Google DeepMind Antigravity**.
 
-Sistema completo para criação automática de posts profissionais para redes sociais no formato **4:5 (1080x1350px)**. Possui uma interface web moderna para seleção de imagens de fundo, diagramação automática por Visão Computacional, posicionamento interativo via **Grid Reference (Clique Direto na Foto)**, e exportação em SVG vetorial instantâneo ou PNG sob demanda.
+Sistema completo e autônomo para criação de posts profissionais para redes sociais no formato **4:5 (1080x1350px)**. Funciona **100% no navegador (Client-Side JavaScript)**, sem necessidade de servidores backend (Python ou Node.js), dependências nativas ou instalações pesadas.
 
 ---
 
 ## ✨ Funcionalidades Principais
 
-- 🎯 **Posicionamento Direto na Foto (Grid Reference)**: Clique em 2 pontos da foto com suporte a réguas externas (Colunas A-J / Linhas 1-13) para posicionar a área do texto de forma precisa.
-- 📐 **Diagramação Inteligente**: Análise de imagem para posicionamento de elementos sem cobrir o assunto principal.
-- ⚡ **Geração Instantânea em SVG**: O post vetorial é gerado em menos de 200ms diretamente no navegador.
-- 📱 **Suporte Nativo a Imagens HEIC (Apple/iPhone)**: Conversão automática e transparente de imagens `.heic` para visualização na web.
+- ⚡ **100% Client-Side JS**: Todo o motor de geração vetorial SVG e exportação PNG roda diretamente no seu navegador.
+- 🎯 **Posicionamento Direto na Foto (Grid Reference)**: Upload direto de imagens com régua interativa de 2 pontos (Colunas A-J / Linhas 1-13) para posicionar o texto onde desejar.
+- 📤 **Upload & Drag-and-Drop**: Arraste e solte fotos nos formatos `.jpg`, `.jpeg`, `.png`, `.webp` ou `.svg`.
+- 🔤 **Tipografia Oficial Poppins**: Pré-carregamento assíncrono da fonte **Poppins** (Google Fonts) garantindo nitidez e fidelidade visual impecável.
 - 🎨 **Estilos Visuais Customizáveis**: Glassmorphism, Faixa Esquerda, Bloco Badge, Pílula Arredondada, Canto Cortado e padrões geométricos (Tech-Hex, Precision, Molduras).
-- ✏️ **Editor Live Pós-Geração**: Ajuste títulos, textos de apoio e posições em tempo real com preview ao vivo.
-- 📥 **Exportação PNG Sob Demanda**: Renderização em altíssima definição (1080x1350) utilizando Playwright headless.
+- 👁️ **Preview em Tempo Real**: Altere títulos, descrições, cores e gradientes com atualização instantânea (< 50ms).
+- 📥 **Exportação PNG em Altíssima Definição**: Gera arquivos PNG de 1080x1350px via HTML5 `<canvas>` diretamente para download.
 
 ---
 
-## 🛠️ Pré-requisitos
+## 🚀 Como Executar
 
-- **Python 3.9** ou superior
-- **Git** instalado no computador
+Não é necessário instalar Python, `pip`, Node.js ou dependências!
 
----
+### Opção 1: Abrir diretamente no Navegador
+Basta dar um **duplo clique** no arquivo [`index.html`](file:///d:/OneDrive/OneDrive%20-%20DONE%20COMERCIO%20DE%20EQUIPAMENTOS%203D%20LTDA/Marketing%20-%20General/_Gustavo/posts/index.html) na raiz do projeto.
 
-## 🚀 Como Rodar o Projeto Localmente
-
-### 1. Clonar o repositório
-```bash
-git clone https://github.com/SEU-USUARIO/NOME-DO-REPOSITORIO.git
-cd NOME-DO-REPOSITORIO
-```
-
-### 2. Criar e ativar um ambiente virtual (Recomendado)
-```bash
-# Windows (PowerShell)
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-
-# Linux/macOS
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Instalar as dependências do Python
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Instalar o navegador do Playwright (Para exportação em PNG)
-```bash
-playwright install chromium
-```
-
-### 5. Adicionar Imagens de Fundo
-Como o repositório foi configurado sem imagens pesadas por padrão:
-1. Crie uma ou mais pastas na raiz do projeto (ex: `fotos_produtos/`, `equipe/`, `banners/`).
-2. Adicione suas imagens nos formatos `.jpg`, `.jpeg`, `.png`, `.webp` ou `.heic`.
-
----
-
-## 🖥️ Iniciando a Aplicação Web
-
-Execute o servidor local com o comando abaixo:
-
-```bash
-python scripts/web_server.py
-```
-
-O sistema abrirá automaticamente o navegador no endereço:
-👉 **`http://localhost:8000`**
+### Opção 2: Com o Live Server (VS Code / Antigravity IDE)
+Se preferir usar um servidor estático local:
+1. Abra a pasta do projeto no editor.
+2. Clique com o botão direito em `index.html` e escolha **"Open with Live Server"**.
 
 ---
 
@@ -78,14 +36,11 @@ O sistema abrirá automaticamente o navegador no endereço:
 
 ```
 .
-├── scripts/
-│   ├── web_server.py          # Servidor HTTP local com hot-reload e conversão HEIC
-│   ├── post_generator.py      # Motor de diagramação e geração SVG/PNG
-│   └── web/
-│       └── index.html         # Interface Web (Vanilla HTML/CSS/JS com Glassmorphism)
-├── requirements.txt           # Dependências do projeto
+├── index.html                 # Interface Web autônoma (HTML5 / Vanilla CSS Glassmorphism)
+├── js/
+│   └── post_generator.js      # Motor Client-Side de geração SVG, pré-carregamento Poppins e exportação Canvas PNG
 ├── README.md                  # Documentação do projeto
-└── .gitignore                 # Exclusão de arquivos de imagem e gerados no Git
+└── .gitignore                 # Configuração do repositório Git
 ```
 
 ---
