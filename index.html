@@ -501,8 +501,8 @@
                 <path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
               </svg>
               <div class="upload-title">Clique ou arraste uma foto aqui</div>
-              <div class="upload-sub">Suporta arquivos JPG, PNG, WebP e SVG</div>
-              <input type="file" id="input-file" accept="image/jpeg,image/png,image/webp,image/svg+xml" style="display: none;">
+              <div class="upload-sub">Suporta arquivos JPG, PNG, WebP, SVG e HEIC</div>
+              <input type="file" id="input-file" accept="image/jpeg,image/png,image/webp,image/svg+xml,image/heic,image/heif,.heic,.heif" style="display: none;">
             </div>
           </div>
           <div class="info-badge" style="margin-bottom: 14px;">
@@ -710,6 +710,7 @@
 
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
   <script src="js/post_generator.js"></script>
   <script>
     const COLS_LIST = PostGenerator.COLS_LIST;
@@ -804,17 +805,57 @@
     }
 
     function handleFileSelect(file) {
-      if (!file.type.startsWith('image/')) {
-        alert('Por favor, selecione um arquivo de imagem válido (JPG, PNG, WebP ou SVG).');
+      if (!file) return;
+
+      const fileName = (file.name || '').toLowerCase();
+      const isHeic = fileName.endsWith('.heic') || fileName.endsWith('.heif') || file.type === 'image/heic' || file.type === 'image/heif';
+      const isValidImage = file.type.startsWith('image/') || isHeic;
+
+      if (!isValidImage) {
+        alert('Por favor, selecione um arquivo de imagem válido (JPG, PNG, WebP, SVG ou HEIC).');
         return;
       }
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        currentUploadedImageSrc = e.target.result;
-        updateLivePost();
-      };
-      reader.readAsDataURL(file);
+      const dropzone = document.getElementById('dropzone');
+      const titleElem = dropzone ? dropzone.querySelector('.upload-title') : null;
+      const originalTitle = titleElem ? titleElem.innerText : 'Clique ou arraste uma foto aqui';
+
+      if (isHeic) {
+        if (typeof heic2any !== 'function') {
+          alert('A biblioteca de conversão HEIC (heic2any) não foi carregada. Verifique sua conexão com a internet.');
+          return;
+        }
+
+        if (titleElem) {
+          titleElem.innerText = 'Convertendo foto HEIC... ⏳';
+        }
+
+        heic2any({
+          blob: file,
+          toType: 'image/jpeg',
+          quality: 0.92
+        }).then((resultBlob) => {
+          const blobToRead = Array.isArray(resultBlob) ? resultBlob[0] : resultBlob;
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            currentUploadedImageSrc = e.target.result;
+            if (titleElem) titleElem.innerText = originalTitle;
+            updateLivePost();
+          };
+          reader.readAsDataURL(blobToRead);
+        }).catch((err) => {
+          console.error('Erro ao converter HEIC:', err);
+          alert('Falha ao processar o arquivo HEIC. Certifique-se de que é uma imagem HEIC/HEIF válida.');
+          if (titleElem) titleElem.innerText = originalTitle;
+        });
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          currentUploadedImageSrc = e.target.result;
+          updateLivePost();
+        };
+        reader.readAsDataURL(file);
+      }
     }
 
     /* Eventos de Interação com o Grid de Imagem */

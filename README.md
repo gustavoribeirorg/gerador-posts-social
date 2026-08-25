@@ -10,7 +10,7 @@ Sistema completo e autônomo para criação de posts profissionais para redes so
 
 - ⚡ **100% Client-Side JS**: Todo o motor de geração vetorial SVG e exportação PNG roda diretamente no seu navegador.
 - 🎯 **Posicionamento Direto na Foto (Grid Reference)**: Upload direto de imagens com régua interativa de 2 pontos (Colunas A-J / Linhas 1-13) para posicionar o texto onde desejar.
-- 📤 **Upload & Drag-and-Drop**: Arraste e solte fotos nos formatos `.jpg`, `.jpeg`, `.png`, `.webp` ou `.svg`.
+- 📤 **Upload & Drag-and-Drop**: Arraste e solte fotos nos formatos `.jpg`, `.jpeg`, `.png`, `.webp`, `.svg` ou `.heic`/`.heif` (conversão automática no navegador).
 - 🔤 **Tipografia Oficial Poppins**: Pré-carregamento assíncrono da fonte **Poppins** (Google Fonts) garantindo nitidez e fidelidade visual impecável.
 - 🎨 **Estilos Visuais Customizáveis**: Glassmorphism, Faixa Esquerda, Bloco Badge, Pílula Arredondada, Canto Cortado e padrões geométricos (Tech-Hex, Precision, Molduras).
 - 👁️ **Preview em Tempo Real**: Altere títulos, descrições, cores e gradientes com atualização instantânea (< 50ms).
