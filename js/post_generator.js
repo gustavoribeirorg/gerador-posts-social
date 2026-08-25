@@ -24,7 +24,7 @@ const PostGenerator = (() => {
     return words.slice(0, 2).join('-');
   }
 
-  function renderTextBox(textBoxStyle, cardX, cardY, cardW, cardH, overlayColor, boxFillMode = "default", boxGradDir = "top-down") {
+  function renderTextBox(textBoxStyle, cardX, cardY, cardW, cardH, overlayColor, boxFillMode = "default", boxGradDir = "top-down", accentColor = "#eb8316") {
     cardX = Math.round(cardX);
     cardY = Math.round(cardY);
     cardW = Math.round(cardW);
@@ -61,26 +61,26 @@ const PostGenerator = (() => {
     }
 
     if (textBoxStyle === "rect-glass") {
-      return `<g>${gradDefs}<rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" ${fillAttr} stroke="#eb8316" stroke-width="1.5" stroke-opacity="0.7" rx="18" /></g>`;
+      return `<g>${gradDefs}<rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" ${fillAttr} stroke="${accentColor}" stroke-width="1.5" stroke-opacity="0.7" rx="18" /></g>`;
     } else if (textBoxStyle === "band-left") {
       const bx = cardX;
       const bw = cardW;
       return `<g>
         ${gradDefs}
         <rect x="${bx}" y="${cardY}" width="${bw}" height="${cardH}" ${fillAttr} />
-        <line x1="${bx}" y1="${cardY}" x2="${bx}" y2="${cardY + cardH}" stroke="#eb8316" stroke-width="6" />
-        <line x1="${bx}" y1="${cardY + cardH}" x2="${bx + bw}" y2="${cardY + cardH}" stroke="#eb8316" stroke-width="2" opacity="0.5" />
+        <line x1="${bx}" y1="${cardY}" x2="${bx}" y2="${cardY + cardH}" stroke="${accentColor}" stroke-width="6" />
+        <line x1="${bx}" y1="${cardY + cardH}" x2="${bx + bw}" y2="${cardY + cardH}" stroke="${accentColor}" stroke-width="2" opacity="0.5" />
       </g>`;
     } else if (textBoxStyle === "badge") {
       const badgeY = cardY - 8;
       return `<g>
         ${gradDefs}
         <rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" ${fillAttr} rx="14" />
-        <rect x="${cardX + 24}" y="${badgeY}" width="90" height="16" fill="#eb8316" rx="8" />
+        <rect x="${cardX + 24}" y="${badgeY}" width="90" height="16" fill="${accentColor}" rx="8" />
       </g>`;
     } else if (textBoxStyle === "round-pill") {
       const rxVal = Math.min(Math.floor(cardH / 2), 45);
-      return `<g>${gradDefs}<rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" ${fillAttr} stroke="#eb8316" stroke-width="1.5" stroke-opacity="0.6" rx="${rxVal}" /></g>`;
+      return `<g>${gradDefs}<rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" ${fillAttr} stroke="${accentColor}" stroke-width="1.5" stroke-opacity="0.6" rx="${rxVal}" /></g>`;
     } else if (textBoxStyle === "no-box") {
       const bgRect = boxFillMode !== "default" ? `<rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" ${fillAttr} rx="12" />` : "";
       return `<g>
@@ -95,7 +95,7 @@ const PostGenerator = (() => {
       return `<g>
         ${gradDefs}
         <polygon points="${cardX + cut},${cardY} ${cx2},${cardY} ${cx2},${cy2} ${cardX},${cy2} ${cardX},${cardY + cut}" ${fillAttr} />
-        <line x1="${cardX + cut}" y1="${cardY}" x2="${cardX}" y2="${cardY + cut}" stroke="#eb8316" stroke-width="2" opacity="0.8" />
+        <line x1="${cardX + cut}" y1="${cardY}" x2="${cardX}" y2="${cardY + cut}" stroke="${accentColor}" stroke-width="2" opacity="0.8" />
       </g>`;
     }
   }
@@ -107,6 +107,7 @@ const PostGenerator = (() => {
       supportText = "Alta precisão e eficiência para sua produção.",
       layout = "auto",
       overlayColor = "auto",
+      accentColor = "#eb8316",
       geoStyle = "auto",
       textBoxStyle = "auto",
       overlayMode = "auto",
@@ -129,6 +130,7 @@ const PostGenerator = (() => {
     if (!layout || layout === "auto") layout = "card-bottom";
     if (!geoStyle || geoStyle === "auto") geoStyle = "precision";
     if (!overlayColor || overlayColor === "auto") overlayColor = "#080c10";
+    if (!accentColor || accentColor === "auto") accentColor = "#eb8316";
     if (!overlayMode || overlayMode === "auto") overlayMode = "gradient";
     if (!textBoxStyle || textBoxStyle === "auto") textBoxStyle = "rect-glass";
 
@@ -313,7 +315,7 @@ const PostGenerator = (() => {
     const dividerWidth = Math.max(100, Math.min(560, Math.round(cardW - 80)));
     const accentLineWidth = Math.min(120, Math.max(40, Math.round(dividerWidth * 0.25)));
 
-    const borderRect = renderTextBox(textBoxStyle, cardX, cardY, cardW, cardH, overlayColor, boxFillMode, boxGradDir);
+    const borderRect = renderTextBox(textBoxStyle, cardX, cardY, cardW, cardH, overlayColor, boxFillMode, boxGradDir, accentColor);
 
     let gradRect = "";
     if (textBoxStyle !== "no-box") {
@@ -343,19 +345,19 @@ const PostGenerator = (() => {
       <g opacity="0.7">
         <!-- Topo Esquerdo da Caixa -->
         <g transform="translate(${tlX + 25}, ${tlY + 25})">
-          <circle cx="0" cy="0" r="18" fill="none" stroke="#eb8316" stroke-width="1.5" stroke-dasharray="3 3" />
+          <circle cx="0" cy="0" r="18" fill="none" stroke="${accentColor}" stroke-width="1.5" stroke-dasharray="3 3" />
           <circle cx="0" cy="0" r="10" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1" />
-          <circle cx="0" cy="0" r="2.5" fill="#eb8316" />
-          <line x1="0" y1="-26" x2="0" y2="26" stroke="#eb8316" stroke-width="1" opacity="0.6" />
-          <line x1="-26" y1="0" x2="26" y2="0" stroke="#eb8316" stroke-width="1" opacity="0.6" />
+          <circle cx="0" cy="0" r="2.5" fill="${accentColor}" />
+          <line x1="0" y1="-26" x2="0" y2="26" stroke="${accentColor}" stroke-width="1" opacity="0.6" />
+          <line x1="-26" y1="0" x2="26" y2="0" stroke="${accentColor}" stroke-width="1" opacity="0.6" />
         </g>
         <!-- Base Direita da Caixa -->
         <g transform="translate(${brX - 25}, ${brY - 25})">
-          <circle cx="0" cy="0" r="18" fill="none" stroke="#eb8316" stroke-width="1.5" stroke-dasharray="3 3" />
+          <circle cx="0" cy="0" r="18" fill="none" stroke="${accentColor}" stroke-width="1.5" stroke-dasharray="3 3" />
           <circle cx="0" cy="0" r="10" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1" />
-          <circle cx="0" cy="0" r="2.5" fill="#eb8316" />
-          <line x1="0" y1="-26" x2="0" y2="26" stroke="#eb8316" stroke-width="1" opacity="0.6" />
-          <line x1="-26" y1="0" x2="26" y2="0" stroke="#eb8316" stroke-width="1" opacity="0.6" />
+          <circle cx="0" cy="0" r="2.5" fill="${accentColor}" />
+          <line x1="0" y1="-26" x2="0" y2="26" stroke="${accentColor}" stroke-width="1" opacity="0.6" />
+          <line x1="-26" y1="0" x2="26" y2="0" stroke="${accentColor}" stroke-width="1" opacity="0.6" />
         </g>
       </g>`;
     } else if (geoStyle === "frame") {
@@ -364,23 +366,23 @@ const PostGenerator = (() => {
       <g opacity="0.8">
         <!-- Topo Esquerdo da Caixa -->
         <g transform="translate(${tlX + 10}, ${tlY + 10})">
-          <path d="M 0 30 L 0 0 L 30 0" stroke="#eb8316" stroke-width="3" fill="none" />
+          <path d="M 0 30 L 0 0 L 30 0" stroke="${accentColor}" stroke-width="3" fill="none" />
           <path d="M 6 36 L 6 6 L 36 6" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none" />
-          <circle cx="0" cy="0" r="3" fill="#eb8316" />
-          <line x1="45" y1="0" x2="110" y2="0" stroke="#eb8316" stroke-width="1.5" />
-          <line x1="45" y1="0" x2="45" y2="5" stroke="#eb8316" stroke-width="1.5" />
-          <line x1="77" y1="0" x2="77" y2="4" stroke="#eb8316" stroke-width="1" />
-          <line x1="110" y1="0" x2="110" y2="5" stroke="#eb8316" stroke-width="1.5" />
+          <circle cx="0" cy="0" r="3" fill="${accentColor}" />
+          <line x1="45" y1="0" x2="110" y2="0" stroke="${accentColor}" stroke-width="1.5" />
+          <line x1="45" y1="0" x2="45" y2="5" stroke="${accentColor}" stroke-width="1.5" />
+          <line x1="77" y1="0" x2="77" y2="4" stroke="${accentColor}" stroke-width="1" />
+          <line x1="110" y1="0" x2="110" y2="5" stroke="${accentColor}" stroke-width="1.5" />
         </g>
         <!-- Base Direita da Caixa -->
         <g transform="translate(${brX - 10}, ${brY - 10})">
-          <path d="M 0 -30 L 0 0 L -30 0" stroke="#eb8316" stroke-width="3" fill="none" />
+          <path d="M 0 -30 L 0 0 L -30 0" stroke="${accentColor}" stroke-width="3" fill="none" />
           <path d="M -6 -36 L -6 -6 L -36 -6" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none" />
-          <circle cx="0" cy="0" r="3" fill="#eb8316" />
-          <line x1="-45" y1="0" x2="-110" y2="0" stroke="#eb8316" stroke-width="1.5" />
-          <line x1="-45" y1="0" x2="-45" y2="-5" stroke="#eb8316" stroke-width="1.5" />
-          <line x1="-77" y1="0" x2="-77" y2="-4" stroke="#eb8316" stroke-width="1" />
-          <line x1="-110" y1="0" x2="-110" y2="-5" stroke="#eb8316" stroke-width="1.5" />
+          <circle cx="0" cy="0" r="3" fill="${accentColor}" />
+          <line x1="-45" y1="0" x2="-110" y2="0" stroke="${accentColor}" stroke-width="1.5" />
+          <line x1="-45" y1="0" x2="-45" y2="-5" stroke="${accentColor}" stroke-width="1.5" />
+          <line x1="-77" y1="0" x2="-77" y2="-4" stroke="${accentColor}" stroke-width="1" />
+          <line x1="-110" y1="0" x2="-110" y2="-5" stroke="${accentColor}" stroke-width="1.5" />
         </g>
       </g>`;
     } else if (geoStyle === "card") {
@@ -389,16 +391,16 @@ const PostGenerator = (() => {
       <g opacity="0.85">
         <!-- Topo Esquerdo da Caixa -->
         <g transform="translate(${tlX + 16}, ${tlY + 16})">
-          <rect x="0" y="0" width="85" height="22" rx="11" fill="rgba(235, 131, 22, 0.18)" stroke="#eb8316" stroke-width="1.2" />
-          <circle cx="12" cy="11" r="3.5" fill="#eb8316" />
+          <rect x="0" y="0" width="85" height="22" rx="11" fill="rgba(235, 131, 22, 0.18)" stroke="${accentColor}" stroke-width="1.2" />
+          <circle cx="12" cy="11" r="3.5" fill="${accentColor}" />
           <text x="22" y="14" font-family="'Poppins', sans-serif" font-size="9" font-weight="700" fill="#ffffff" letter-spacing="0.5">dOne3D</text>
-          <line x1="85" y1="11" x2="130" y2="11" stroke="#eb8316" stroke-width="1" stroke-dasharray="2 2" />
-          <circle cx="130" cy="11" r="2.5" fill="#eb8316" />
+          <line x1="85" y1="11" x2="130" y2="11" stroke="${accentColor}" stroke-width="1" stroke-dasharray="2 2" />
+          <circle cx="130" cy="11" r="2.5" fill="${accentColor}" />
         </g>
         <!-- Base Direita da Caixa -->
         <g transform="translate(${brX - 16}, ${brY - 16})">
-          <line x1="-60" y1="-11" x2="-15" y2="-11" stroke="#eb8316" stroke-width="1" stroke-dasharray="2 2" />
-          <circle cx="-60" cy="-11" r="2.5" fill="#eb8316" />
+          <line x1="-60" y1="-11" x2="-15" y2="-11" stroke="${accentColor}" stroke-width="1" stroke-dasharray="2 2" />
+          <circle cx="-60" cy="-11" r="2.5" fill="${accentColor}" />
           <rect x="-15" y="-22" width="15" height="22" rx="7" fill="rgba(0, 210, 255, 0.18)" stroke="#00d2ff" stroke-width="1.2" />
           <circle cx="-7.5" cy="-11" r="3" fill="#00d2ff" />
         </g>
@@ -409,15 +411,15 @@ const PostGenerator = (() => {
       <g opacity="0.75">
         <!-- Topo Esquerdo da Caixa -->
         <g transform="translate(${tlX + 18}, ${tlY + 18})">
-          <polygon points="16,0 30,8 30,24 16,32 2,24 2,8" fill="rgba(235,131,22,0.12)" stroke="#eb8316" stroke-width="1.5" />
-          <circle cx="16" cy="16" r="3" fill="#eb8316" />
-          <line x1="30" y1="16" x2="90" y2="16" stroke="#eb8316" stroke-width="1.2" stroke-dasharray="4 3" />
+          <polygon points="16,0 30,8 30,24 16,32 2,24 2,8" fill="rgba(235,131,22,0.12)" stroke="${accentColor}" stroke-width="1.5" />
+          <circle cx="16" cy="16" r="3" fill="${accentColor}" />
+          <line x1="30" y1="16" x2="90" y2="16" stroke="${accentColor}" stroke-width="1.2" stroke-dasharray="4 3" />
         </g>
         <!-- Base Direita da Caixa -->
         <g transform="translate(${brX - 18}, ${brY - 18})">
-          <line x1="-90" y1="-16" x2="-30" y2="-16" stroke="#eb8316" stroke-width="1.2" stroke-dasharray="4 3" />
-          <polygon points="-16,-32 -2,-24 -2,-8 -16,0 -30,-8 -30,-24" fill="rgba(235,131,22,0.12)" stroke="#eb8316" stroke-width="1.5" />
-          <circle cx="-16" cy="-16" r="3" fill="#eb8316" />
+          <line x1="-90" y1="-16" x2="-30" y2="-16" stroke="${accentColor}" stroke-width="1.2" stroke-dasharray="4 3" />
+          <polygon points="-16,-32 -2,-24 -2,-8 -16,0 -30,-8 -30,-24" fill="rgba(235,131,22,0.12)" stroke="${accentColor}" stroke-width="1.5" />
+          <circle cx="-16" cy="-16" r="3" fill="${accentColor}" />
         </g>
       </g>`;
     } else if (geoStyle === "minimal-dots") {
@@ -427,8 +429,8 @@ const PostGenerator = (() => {
         <!-- Topo Esquerdo da Caixa -->
         <g transform="translate(${tlX + 16}, ${tlY + 16})">
           <rect x="-4" y="-4" width="48" height="48" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" rx="4" />
-          <rect x="-4" y="-4" width="10" height="10" fill="none" stroke="#eb8316" stroke-width="1.2" />
-          <g fill="#eb8316">
+          <rect x="-4" y="-4" width="10" height="10" fill="none" stroke="${accentColor}" stroke-width="1.2" />
+          <g fill="${accentColor}">
             <circle cx="0" cy="0" r="2" opacity="0.9" /><circle cx="13" cy="0" r="1.8" opacity="0.5" /><circle cx="26" cy="0" r="1.8" opacity="0.5" /><circle cx="39" cy="0" r="1.8" opacity="0.5" />
             <circle cx="0" cy="13" r="1.8" opacity="0.5" /><circle cx="13" cy="13" r="2" opacity="0.9" /><circle cx="26" cy="13" r="1.8" opacity="0.5" /><circle cx="39" cy="13" r="1.8" opacity="0.5" />
             <circle cx="0" cy="26" r="1.8" opacity="0.5" /><circle cx="13" cy="26" r="1.8" opacity="0.5" /><circle cx="26" cy="26" r="2" opacity="0.9" /><circle cx="39" cy="26" r="1.8" opacity="0.5" />
@@ -438,8 +440,8 @@ const PostGenerator = (() => {
         <!-- Base Direita da Caixa -->
         <g transform="translate(${brX - 16}, ${brY - 16})">
           <rect x="-44" y="-44" width="48" height="48" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" rx="4" />
-          <rect x="-6" y="-6" width="10" height="10" fill="none" stroke="#eb8316" stroke-width="1.2" />
-          <g fill="#eb8316">
+          <rect x="-6" y="-6" width="10" height="10" fill="none" stroke="${accentColor}" stroke-width="1.2" />
+          <g fill="${accentColor}">
             <circle cx="-39" cy="-39" r="2" opacity="0.9" /><circle cx="-26" cy="-39" r="1.8" opacity="0.5" /><circle cx="-13" cy="-39" r="1.8" opacity="0.5" /><circle cx="0" cy="-39" r="1.8" opacity="0.5" />
             <circle cx="-39" cy="-26" r="1.8" opacity="0.5" /><circle cx="-26" cy="-26" r="2" opacity="0.9" /><circle cx="-13" cy="-26" r="1.8" opacity="0.5" /><circle cx="0" cy="-26" r="1.8" opacity="0.5" />
             <circle cx="-39" cy="-13" r="1.8" opacity="0.5" /><circle cx="-26" cy="-13" r="1.8" opacity="0.5" /><circle cx="-13" cy="-13" r="2" opacity="0.9" /><circle cx="0" cy="-13" r="1.8" opacity="0.5" />
@@ -453,15 +455,15 @@ const PostGenerator = (() => {
       <g opacity="0.75">
         <!-- Topo Esquerdo da Caixa -->
         <g transform="translate(${tlX + 16}, ${tlY + 16})">
-          <path d="M 0 0 L 80 0 L 100 20 L 140 20" stroke="#eb8316" stroke-width="1.8" fill="none" />
+          <path d="M 0 0 L 80 0 L 100 20 L 140 20" stroke="${accentColor}" stroke-width="1.8" fill="none" />
           <path d="M 0 6 L 70 6 L 88 24 L 120 24" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" fill="none" />
-          <circle cx="140" cy="20" r="2.5" fill="#eb8316" />
+          <circle cx="140" cy="20" r="2.5" fill="${accentColor}" />
         </g>
         <!-- Base Direita da Caixa -->
         <g transform="translate(${brX - 16}, ${brY - 16})">
-          <path d="M 0 0 L -80 0 L -100 -20 L -140 -20" stroke="#eb8316" stroke-width="1.8" fill="none" />
+          <path d="M 0 0 L -80 0 L -100 -20 L -140 -20" stroke="${accentColor}" stroke-width="1.8" fill="none" />
           <path d="M 0 -6 L -70 -6 L -88 -24 L -120 -24" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" fill="none" />
-          <circle cx="-140" cy="-20" r="2.5" fill="#eb8316" />
+          <circle cx="-140" cy="-20" r="2.5" fill="${accentColor}" />
         </g>
       </g>`;
     }
@@ -492,7 +494,7 @@ const PostGenerator = (() => {
       }
       
       .title-accent {
-        fill: #eb8316;
+        fill: ${accentColor};
       }
       
       .support-text {
@@ -505,7 +507,7 @@ const PostGenerator = (() => {
     </style>
     
     <pattern id="dotGrid" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle cx="3" cy="3" r="1.5" fill="#eb8316" opacity="0.4" />
+      <circle cx="3" cy="3" r="1.5" fill="${accentColor}" opacity="0.4" />
     </pattern>
 
     <linearGradient id="mainGradient" ${gradCoords}>
@@ -528,7 +530,7 @@ const PostGenerator = (() => {
 
   <g filter="url(#dropShadow)">
     <g transform="${titleTransform}">
-      <rect x="${barX}" y="10" width="6" height="${barHeight}" fill="#eb8316" rx="3" />
+      <rect x="${barX}" y="10" width="6" height="${barHeight}" fill="${accentColor}" rx="3" />
       <text x="0" y="56" class="title-text">
         ${titleMarkup}
       </text>
@@ -536,8 +538,8 @@ const PostGenerator = (() => {
 
     <g transform="${dividerTransform}">
       <line x1="0" y1="0" x2="${dividerWidth}" y2="0" stroke="#414240" stroke-width="2" opacity="0.8" />
-      <line x1="0" y1="0" x2="${accentLineWidth}" y2="0" stroke="#eb8316" stroke-width="4" stroke-linecap="round" />
-      <polygon points="${accentLineWidth},-4 ${accentLineWidth + 8},0 ${accentLineWidth},4 ${accentLineWidth - 8},0" fill="#eb8316" />
+      <line x1="0" y1="0" x2="${accentLineWidth}" y2="0" stroke="${accentColor}" stroke-width="4" stroke-linecap="round" />
+      <polygon points="${accentLineWidth},-4 ${accentLineWidth + 8},0 ${accentLineWidth},4 ${accentLineWidth - 8},0" fill="${accentColor}" />
     </g>
 
     <g transform="${supportTransform}">

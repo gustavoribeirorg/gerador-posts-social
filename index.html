@@ -103,6 +103,11 @@
       padding-bottom: 10px;
     }
 
+    .form-divider {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      margin: 4px 0 20px 0;
+    }
+
     .form-group {
       margin-bottom: 18px;
     }
@@ -553,7 +558,7 @@
 
       <div class="form-row-2col">
         <div class="form-group">
-          <label for="input-title">Título Principal (Destaque em Laranja na última linha/palavra):</label>
+          <label for="input-title">Título Principal (Destaque na última linha/palavra):</label>
           <input type="text" id="input-title" value="" placeholder="Ex: IMPRESSORA 3D | DE ALTA PRECISÃO" oninput="updateLivePost()">
           <span class="label-hint">Use <code>/</code> ou <code>|</code> para forçar quebra de linha explícita.</span>
         </div>
@@ -565,11 +570,44 @@
         </div>
       </div>
 
+      <div class="form-divider"></div>
+
+      <div class="form-row-2col">
+        <div class="form-group">
+          <label for="select-accent-color">Cor dos Detalhes & Decorações:</label>
+          <select id="select-accent-color" onchange="updateLivePost()">
+            <optgroup label="Cores Primárias">
+              <option value="#eb8316" selected>Laranja Done 3D (#eb8316)</option>
+              <option value="#ff3b30">Vermelho Primário (#ff3b30)</option>
+              <option value="#ffcc00">Amarelo Primário (#ffcc00)</option>
+              <option value="#007aff">Azul Primário (#007aff)</option>
+            </optgroup>
+            <optgroup label="Cores Secundárias">
+              <option value="#34c759">Verde Secundário (#34c759)</option>
+              <option value="#af52de">Roxo Secundário (#af52de)</option>
+              <option value="#00d2ff">Ciano Secundário (#00d2ff)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="select-geo-style">Padrão Geométrico Decorativo:</label>
+          <select id="select-geo-style" onchange="updateLivePost()">
+            <option value="precision" selected>Precision (Mira + Círculos Técnicos)</option>
+            <option value="frame">Frame (Cantoneiras Estruturais)</option>
+            <option value="card">Glass Card (Pontos Decorativos)</option>
+            <option value="lines">Minimal Lines (Linhas Tracejadas)</option>
+            <option value="tech-hex">Tech Hex (Hexágonos Técnicos)</option>
+            <option value="minimal-dots">Minimal Dots (Grade de Pontos)</option>
+          </select>
+        </div>
+      </div>
+
       <div class="form-row-3col">
         <div class="form-group">
           <label for="select-text-box-style">Estilo do Container de Texto:</label>
           <select id="select-text-box-style" onchange="updateLivePost()">
-            <option value="rect-glass" selected>Retângulo Glassmorphism (Borda Laranja)</option>
+            <option value="rect-glass" selected>Retângulo Glassmorphism</option>
             <option value="band-left">Faixa Lateral Esquerda</option>
             <option value="badge">Badge/Pílula de Topo</option>
             <option value="round-pill">Pílula com Cantos Arredondados</option>
@@ -599,19 +637,7 @@
         </div>
       </div>
 
-      <div class="form-row-3col">
-        <div class="form-group">
-          <label for="select-geo-style">Padrão Geométrico Decorativo:</label>
-          <select id="select-geo-style" onchange="updateLivePost()">
-            <option value="precision" selected>Precision (Mira + Círculos Técnicos)</option>
-            <option value="frame">Frame (Cantoneiras Estruturais)</option>
-            <option value="card">Glass Card (Pontos Decorativos)</option>
-            <option value="lines">Minimal Lines (Linhas Tracejadas)</option>
-            <option value="tech-hex">Tech Hex (Hexágonos Técnicos)</option>
-            <option value="minimal-dots">Minimal Dots (Grade de Pontos)</option>
-          </select>
-        </div>
-
+      <div class="form-row-2col">
         <div class="form-group">
           <label for="select-overlay-color">Tom do Fundo / Escurecimento:</label>
           <select id="select-overlay-color" onchange="updateLivePost()">
@@ -984,6 +1010,7 @@
     function updateLivePost() {
       const titleTop = document.getElementById('input-title').value;
       const supportText = document.getElementById('input-support').value || "";
+      const accentColor = document.getElementById('select-accent-color').value;
       const textBoxStyle = document.getElementById('select-text-box-style').value;
       const boxFillMode = document.getElementById('select-box-fill-mode').value;
       const boxGradDir = document.getElementById('select-box-grad-dir').value;
@@ -1010,6 +1037,7 @@
         imageSrc: currentUploadedImageSrc,
         titleTop: titleTop,
         supportText: supportText,
+        accentColor: accentColor,
         textBoxStyle: textBoxStyle,
         boxFillMode: boxFillMode,
         boxGradDir: boxGradDir,
