@@ -5,7 +5,7 @@
 
 const PostGenerator = (() => {
 
-  const COLS_LIST = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+  const COLS_LIST = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T'];
 
   function escapeHTML(str) {
     if (!str) return '';
@@ -63,8 +63,8 @@ const PostGenerator = (() => {
     if (textBoxStyle === "rect-glass") {
       return `<g>${gradDefs}<rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" ${fillAttr} stroke="#eb8316" stroke-width="1.5" stroke-opacity="0.7" rx="18" /></g>`;
     } else if (textBoxStyle === "band-left") {
-      const bx = 0;
-      const bw = cardX + cardW + 30;
+      const bx = cardX;
+      const bw = cardW;
       return `<g>
         ${gradDefs}
         <rect x="${bx}" y="${cardY}" width="${bw}" height="${cardH}" ${fillAttr} />
@@ -310,70 +310,159 @@ const PostGenerator = (() => {
       geoPosX = 100; geoPosY = 90;
     }
 
+    const dividerWidth = Math.max(100, Math.min(560, Math.round(cardW - 80)));
+    const accentLineWidth = Math.min(120, Math.max(40, Math.round(dividerWidth * 0.25)));
+
     const borderRect = renderTextBox(textBoxStyle, cardX, cardY, cardW, cardH, overlayColor, boxFillMode, boxGradDir);
 
     let gradRect = "";
-    if (geoStyle === "card" || customCoords || textBoxStyle !== "no-box") {
+    if (textBoxStyle !== "no-box") {
       gradRect = "";
     } else if (overlayMode === "solid") {
       gradRect = `<rect x="${rectX}" y="${rectY}" width="${rectW}" height="${rectH}" fill="${overlayColor}" fill-opacity="0.90" />`;
+    } else if (overlayMode === "card-glass") {
+      gradRect = `<g>
+        <rect x="${rectX}" y="${rectY}" width="${rectW}" height="${rectH}" fill="${overlayColor}" fill-opacity="0.62" stroke="rgba(255, 255, 255, 0.20)" stroke-width="1.5" rx="16" />
+        <rect x="${rectX + 2}" y="${rectY + 2}" width="${rectW - 4}" height="${rectH - 4}" fill="none" stroke="rgba(255, 255, 255, 0.08)" rx="14" />
+      </g>`;
     } else {
       gradRect = `<rect x="${rectX}" y="${rectY}" width="${rectW}" height="${rectH}" fill="url(#mainGradient)" />`;
     }
 
-    // Elementos Geométricos Decorativos (Foreground)
+    // Elementos Geométricos Decorativos (Foreground: Cantos Opostos Dentro do Container de Texto)
     let fgGeoElements = "";
+
+    const tlX = Math.round(cardX);
+    const tlY = Math.round(cardY);
+    const brX = Math.round(cardX + cardW);
+    const brY = Math.round(cardY + cardH);
+
     if (geoStyle === "precision") {
       fgGeoElements = `
-      <!-- Estilo Precision -->
-      <g opacity="0.45">
-        <rect x="${geoPosX}" y="${geoPosY - 20}" width="240" height="40" fill="url(#dotGrid)" />
-        <circle cx="${geoPosX + 450}" cy="${geoPosY + 120}" r="120" fill="none" stroke="#eb8316" stroke-width="1.5" stroke-dasharray="6 8" />
-        <circle cx="${geoPosX + 450}" cy="${geoPosY + 120}" r="80" fill="none" stroke="#414240" stroke-width="1" />
-        <path d="M ${geoPosX + 450} ${geoPosY - 10} L ${geoPosX + 450} ${geoPosY + 250} M ${geoPosX + 320} ${geoPosY + 120} L ${geoPosX + 580} ${geoPosY + 120}" stroke="#eb8316" stroke-width="1" opacity="0.5" stroke-dasharray="2 4" />
-        <polygon points="${geoPosX}, ${geoPosY - 35} ${geoPosX + 10}, ${geoPosY - 45} ${geoPosX + 20}, ${geoPosY - 35} ${geoPosX + 10}, ${geoPosY - 25}" fill="#eb8316" />
+      <!-- Estilo Precision (Container de Texto) -->
+      <g opacity="0.7">
+        <!-- Topo Esquerdo da Caixa -->
+        <g transform="translate(${tlX + 25}, ${tlY + 25})">
+          <circle cx="0" cy="0" r="18" fill="none" stroke="#eb8316" stroke-width="1.5" stroke-dasharray="3 3" />
+          <circle cx="0" cy="0" r="10" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1" />
+          <circle cx="0" cy="0" r="2.5" fill="#eb8316" />
+          <line x1="0" y1="-26" x2="0" y2="26" stroke="#eb8316" stroke-width="1" opacity="0.6" />
+          <line x1="-26" y1="0" x2="26" y2="0" stroke="#eb8316" stroke-width="1" opacity="0.6" />
+        </g>
+        <!-- Base Direita da Caixa -->
+        <g transform="translate(${brX - 25}, ${brY - 25})">
+          <circle cx="0" cy="0" r="18" fill="none" stroke="#eb8316" stroke-width="1.5" stroke-dasharray="3 3" />
+          <circle cx="0" cy="0" r="10" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1" />
+          <circle cx="0" cy="0" r="2.5" fill="#eb8316" />
+          <line x1="0" y1="-26" x2="0" y2="26" stroke="#eb8316" stroke-width="1" opacity="0.6" />
+          <line x1="-26" y1="0" x2="26" y2="0" stroke="#eb8316" stroke-width="1" opacity="0.6" />
+        </g>
       </g>`;
     } else if (geoStyle === "frame") {
       fgGeoElements = `
-      <!-- Estilo Frame -->
-      <g opacity="0.6">
-        <path d="M 60 100 L 60 60 L 100 60" stroke="#eb8316" stroke-width="3" fill="none" />
-        <path d="M 1020 100 L 1020 60 L 980 60" stroke="#eb8316" stroke-width="3" fill="none" />
-        <path d="M 60 1250 L 60 1290 L 100 1290" stroke="#eb8316" stroke-width="3" fill="none" />
-        <path d="M 1020 1250 L 1020 1290 L 980 1290" stroke="#eb8316" stroke-width="3" fill="none" />
-        <rect x="${geoPosX}" y="${geoPosY - 30}" width="180" height="20" fill="url(#dotGrid)" opacity="0.7" />
+      <!-- Estilo Frame (Container de Texto) -->
+      <g opacity="0.8">
+        <!-- Topo Esquerdo da Caixa -->
+        <g transform="translate(${tlX + 10}, ${tlY + 10})">
+          <path d="M 0 30 L 0 0 L 30 0" stroke="#eb8316" stroke-width="3" fill="none" />
+          <path d="M 6 36 L 6 6 L 36 6" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none" />
+          <circle cx="0" cy="0" r="3" fill="#eb8316" />
+          <line x1="45" y1="0" x2="110" y2="0" stroke="#eb8316" stroke-width="1.5" />
+          <line x1="45" y1="0" x2="45" y2="5" stroke="#eb8316" stroke-width="1.5" />
+          <line x1="77" y1="0" x2="77" y2="4" stroke="#eb8316" stroke-width="1" />
+          <line x1="110" y1="0" x2="110" y2="5" stroke="#eb8316" stroke-width="1.5" />
+        </g>
+        <!-- Base Direita da Caixa -->
+        <g transform="translate(${brX - 10}, ${brY - 10})">
+          <path d="M 0 -30 L 0 0 L -30 0" stroke="#eb8316" stroke-width="3" fill="none" />
+          <path d="M -6 -36 L -6 -6 L -36 -6" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none" />
+          <circle cx="0" cy="0" r="3" fill="#eb8316" />
+          <line x1="-45" y1="0" x2="-110" y2="0" stroke="#eb8316" stroke-width="1.5" />
+          <line x1="-45" y1="0" x2="-45" y2="-5" stroke="#eb8316" stroke-width="1.5" />
+          <line x1="-77" y1="0" x2="-77" y2="-4" stroke="#eb8316" stroke-width="1" />
+          <line x1="-110" y1="0" x2="-110" y2="-5" stroke="#eb8316" stroke-width="1.5" />
+        </g>
       </g>`;
     } else if (geoStyle === "card") {
-      const dotX = Math.floor(cardX + 30);
-      const dotY = Math.floor(cardY + 30);
       fgGeoElements = `
-      <!-- Estilo Glass Card Dots -->
-      <g>
-        <circle cx="${dotX}" cy="${dotY}" r="5" fill="#eb8316" opacity="0.9" />
-        <circle cx="${dotX + 22}" cy="${dotY}" r="5" fill="#414240" opacity="0.8" />
-        <circle cx="${dotX + 44}" cy="${dotY}" r="5" fill="#414240" opacity="0.8" />
+      <!-- Estilo Glass Card (Container de Texto) -->
+      <g opacity="0.85">
+        <!-- Topo Esquerdo da Caixa -->
+        <g transform="translate(${tlX + 16}, ${tlY + 16})">
+          <rect x="0" y="0" width="85" height="22" rx="11" fill="rgba(235, 131, 22, 0.18)" stroke="#eb8316" stroke-width="1.2" />
+          <circle cx="12" cy="11" r="3.5" fill="#eb8316" />
+          <text x="22" y="14" font-family="'Poppins', sans-serif" font-size="9" font-weight="700" fill="#ffffff" letter-spacing="0.5">dOne3D</text>
+          <line x1="85" y1="11" x2="130" y2="11" stroke="#eb8316" stroke-width="1" stroke-dasharray="2 2" />
+          <circle cx="130" cy="11" r="2.5" fill="#eb8316" />
+        </g>
+        <!-- Base Direita da Caixa -->
+        <g transform="translate(${brX - 16}, ${brY - 16})">
+          <line x1="-60" y1="-11" x2="-15" y2="-11" stroke="#eb8316" stroke-width="1" stroke-dasharray="2 2" />
+          <circle cx="-60" cy="-11" r="2.5" fill="#eb8316" />
+          <rect x="-15" y="-22" width="15" height="22" rx="7" fill="rgba(0, 210, 255, 0.18)" stroke="#00d2ff" stroke-width="1.2" />
+          <circle cx="-7.5" cy="-11" r="3" fill="#00d2ff" />
+        </g>
       </g>`;
     } else if (geoStyle === "tech-hex") {
       fgGeoElements = `
-      <!-- Estilo Tech Hex -->
-      <g opacity="0.55">
-        <polygon points="${geoPosX},${geoPosY - 35} ${geoPosX + 25},${geoPosY - 20} ${geoPosX + 25},${geoPosY + 10} ${geoPosX},${geoPosY + 25} ${geoPosX - 25},${geoPosY + 10} ${geoPosX - 25},${geoPosY - 20}" fill="none" stroke="#eb8316" stroke-width="2" />
-        <line x1="${geoPosX + 35}" y1="${geoPosY - 5}" x2="${geoPosX + 320}" y2="${geoPosY - 5}" stroke="#eb8316" stroke-width="1.5" stroke-dasharray="8 6" />
+      <!-- Estilo Tech Hex (Container de Texto) -->
+      <g opacity="0.75">
+        <!-- Topo Esquerdo da Caixa -->
+        <g transform="translate(${tlX + 18}, ${tlY + 18})">
+          <polygon points="16,0 30,8 30,24 16,32 2,24 2,8" fill="rgba(235,131,22,0.12)" stroke="#eb8316" stroke-width="1.5" />
+          <circle cx="16" cy="16" r="3" fill="#eb8316" />
+          <line x1="30" y1="16" x2="90" y2="16" stroke="#eb8316" stroke-width="1.2" stroke-dasharray="4 3" />
+        </g>
+        <!-- Base Direita da Caixa -->
+        <g transform="translate(${brX - 18}, ${brY - 18})">
+          <line x1="-90" y1="-16" x2="-30" y2="-16" stroke="#eb8316" stroke-width="1.2" stroke-dasharray="4 3" />
+          <polygon points="-16,-32 -2,-24 -2,-8 -16,0 -30,-8 -30,-24" fill="rgba(235,131,22,0.12)" stroke="#eb8316" stroke-width="1.5" />
+          <circle cx="-16" cy="-16" r="3" fill="#eb8316" />
+        </g>
       </g>`;
     } else if (geoStyle === "minimal-dots") {
       fgGeoElements = `
-      <!-- Estilo Minimal Dots -->
-      <g opacity="0.6">
-        <rect x="${geoPosX}" y="${geoPosY - 30}" width="220" height="24" fill="url(#dotGrid)" opacity="0.8" />
-        <polygon points="${geoPosX + 240},${geoPosY - 30} ${geoPosX + 255},${geoPosY - 15} ${geoPosX + 240},${geoPosY}" fill="#eb8316" />
+      <!-- Estilo Minimal Dots (Container de Texto) -->
+      <g opacity="0.75">
+        <!-- Topo Esquerdo da Caixa -->
+        <g transform="translate(${tlX + 16}, ${tlY + 16})">
+          <rect x="-4" y="-4" width="48" height="48" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" rx="4" />
+          <rect x="-4" y="-4" width="10" height="10" fill="none" stroke="#eb8316" stroke-width="1.2" />
+          <g fill="#eb8316">
+            <circle cx="0" cy="0" r="2" opacity="0.9" /><circle cx="13" cy="0" r="1.8" opacity="0.5" /><circle cx="26" cy="0" r="1.8" opacity="0.5" /><circle cx="39" cy="0" r="1.8" opacity="0.5" />
+            <circle cx="0" cy="13" r="1.8" opacity="0.5" /><circle cx="13" cy="13" r="2" opacity="0.9" /><circle cx="26" cy="13" r="1.8" opacity="0.5" /><circle cx="39" cy="13" r="1.8" opacity="0.5" />
+            <circle cx="0" cy="26" r="1.8" opacity="0.5" /><circle cx="13" cy="26" r="1.8" opacity="0.5" /><circle cx="26" cy="26" r="2" opacity="0.9" /><circle cx="39" cy="26" r="1.8" opacity="0.5" />
+            <circle cx="0" cy="39" r="1.8" opacity="0.5" /><circle cx="13" cy="39" r="1.8" opacity="0.5" /><circle cx="26" cy="39" r="1.8" opacity="0.5" /><circle cx="39" cy="39" r="2" opacity="0.9" />
+          </g>
+        </g>
+        <!-- Base Direita da Caixa -->
+        <g transform="translate(${brX - 16}, ${brY - 16})">
+          <rect x="-44" y="-44" width="48" height="48" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" rx="4" />
+          <rect x="-6" y="-6" width="10" height="10" fill="none" stroke="#eb8316" stroke-width="1.2" />
+          <g fill="#eb8316">
+            <circle cx="-39" cy="-39" r="2" opacity="0.9" /><circle cx="-26" cy="-39" r="1.8" opacity="0.5" /><circle cx="-13" cy="-39" r="1.8" opacity="0.5" /><circle cx="0" cy="-39" r="1.8" opacity="0.5" />
+            <circle cx="-39" cy="-26" r="1.8" opacity="0.5" /><circle cx="-26" cy="-26" r="2" opacity="0.9" /><circle cx="-13" cy="-26" r="1.8" opacity="0.5" /><circle cx="0" cy="-26" r="1.8" opacity="0.5" />
+            <circle cx="-39" cy="-13" r="1.8" opacity="0.5" /><circle cx="-26" cy="-13" r="1.8" opacity="0.5" /><circle cx="-13" cy="-13" r="2" opacity="0.9" /><circle cx="0" cy="-13" r="1.8" opacity="0.5" />
+            <circle cx="-39" cy="0" r="1.8" opacity="0.5" /><circle cx="-26" cy="0" r="1.8" opacity="0.5" /><circle cx="-13" cy="0" r="1.8" opacity="0.5" /><circle cx="0" cy="0" r="2" opacity="0.9" />
+          </g>
+        </g>
       </g>`;
     } else { // lines / default
       fgGeoElements = `
-      <!-- Estilo Minimal Lines -->
-      <g opacity="0.5">
-        <line x1="${geoPosX}" y1="${geoPosY - 20}" x2="${geoPosX + 300}" y2="${geoPosY - 20}" stroke="#eb8316" stroke-width="2" stroke-dasharray="12 6" />
-        <line x1="${geoPosX}" y1="${geoPosY - 12}" x2="${geoPosX + 180}" y2="${geoPosY - 12}" stroke="#414240" stroke-width="1.5" />
-        <rect x="${geoPosX + 310}" y="${geoPosY - 23}" width="6" height="6" fill="#eb8316" />
+      <!-- Estilo Minimal Lines (Container de Texto) -->
+      <g opacity="0.75">
+        <!-- Topo Esquerdo da Caixa -->
+        <g transform="translate(${tlX + 16}, ${tlY + 16})">
+          <path d="M 0 0 L 80 0 L 100 20 L 140 20" stroke="#eb8316" stroke-width="1.8" fill="none" />
+          <path d="M 0 6 L 70 6 L 88 24 L 120 24" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" fill="none" />
+          <circle cx="140" cy="20" r="2.5" fill="#eb8316" />
+        </g>
+        <!-- Base Direita da Caixa -->
+        <g transform="translate(${brX - 16}, ${brY - 16})">
+          <path d="M 0 0 L -80 0 L -100 -20 L -140 -20" stroke="#eb8316" stroke-width="1.8" fill="none" />
+          <path d="M 0 -6 L -70 -6 L -88 -24 L -120 -24" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" fill="none" />
+          <circle cx="-140" cy="-20" r="2.5" fill="#eb8316" />
+        </g>
       </g>`;
     }
 
@@ -446,9 +535,9 @@ const PostGenerator = (() => {
     </g>
 
     <g transform="${dividerTransform}">
-      <line x1="0" y1="0" x2="560" y2="0" stroke="#414240" stroke-width="2" opacity="0.8" />
-      <line x1="0" y1="0" x2="120" y2="0" stroke="#eb8316" stroke-width="4" stroke-linecap="round" />
-      <polygon points="120,-4 128,0 120,4 112,0" fill="#eb8316" />
+      <line x1="0" y1="0" x2="${dividerWidth}" y2="0" stroke="#414240" stroke-width="2" opacity="0.8" />
+      <line x1="0" y1="0" x2="${accentLineWidth}" y2="0" stroke="#eb8316" stroke-width="4" stroke-linecap="round" />
+      <polygon points="${accentLineWidth},-4 ${accentLineWidth + 8},0 ${accentLineWidth},4 ${accentLineWidth - 8},0" fill="#eb8316" />
     </g>
 
     <g transform="${supportTransform}">
