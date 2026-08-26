@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="9492fb5b-a1e6-4c86-bde7-2389cee2a6a5"></script>
   <style>
     :root {
       --bg-color: #080c10;
@@ -483,8 +484,14 @@
               <svg class="upload-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                 <path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
               </svg>
-              <div class="upload-title">Clique ou arraste uma foto aqui</div>
-              <div class="upload-sub">Suporta arquivos JPG, PNG, WebP, SVG e HEIC</div>
+              <div class="upload-title" id="upload-title">Clique ou arraste uma foto aqui</div>
+              <div class="upload-sub" id="upload-sub">Suporta arquivos JPG, PNG, WebP, SVG e HEIC</div>
+              <div id="upload-action-container" style="display: none; margin-top: 12px;">
+                <button type="button" class="btn btn-secondary" style="padding: 6px 14px; font-size: 13px;" onclick="event.stopPropagation(); document.getElementById('input-file').click();">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right: 4px; vertical-align: middle;"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                  Alterar Imagem
+                </button>
+              </div>
               <input type="file" id="input-file" accept="image/jpeg,image/png,image/webp,image/svg+xml,image/heic,image/heif,.heic,.heif" style="display: none;">
             </div>
           </div>
@@ -576,17 +583,13 @@
         <div class="form-group">
           <label for="select-accent-color">Cor dos Detalhes & Decorações:</label>
           <select id="select-accent-color" onchange="updateLivePost()">
-            <optgroup label="Cores Primárias">
-              <option value="#eb8316" selected>Laranja Done 3D (#eb8316)</option>
-              <option value="#ff3b30">Vermelho Primário (#ff3b30)</option>
-              <option value="#ffcc00">Amarelo Primário (#ffcc00)</option>
-              <option value="#007aff">Azul Primário (#007aff)</option>
-            </optgroup>
-            <optgroup label="Cores Secundárias">
-              <option value="#34c759">Verde Secundário (#34c759)</option>
-              <option value="#af52de">Roxo Secundário (#af52de)</option>
-              <option value="#00d2ff">Ciano Secundário (#00d2ff)</option>
-            </optgroup>
+            <option value="#eb8316" selected>Laranja (#eb8316)</option>
+            <option value="#ff3b30">Vermelho (#ff3b30)</option>
+            <option value="#ffcc00">Amarelo (#ffcc00)</option>
+            <option value="#007aff">Azul (#007aff)</option>
+            <option value="#34c759">Verde (#34c759)</option>
+            <option value="#af52de">Roxo (#af52de)</option>
+            <option value="#00d2ff">Ciano (#00d2ff)</option>
           </select>
         </div>
 
@@ -678,10 +681,7 @@
             Exportar PNG (High-Res 1080x1350)
           </button>
 
-          <button id="btn-download-svg" class="btn btn-secondary" onclick="downloadSVG()">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-            Baixar SVG Vetorial
-          </button>
+
         </div>
       </div>
     </div>
@@ -747,11 +747,6 @@
             cell.dataset.col = c;
             cell.dataset.row = r;
 
-            const label = document.createElement('span');
-            label.className = 'grid-cell-label';
-            label.innerText = `${c}${r}`;
-            cell.appendChild(label);
-
             matrix.appendChild(cell);
           });
         }
@@ -798,9 +793,9 @@
         return;
       }
 
-      const dropzone = document.getElementById('dropzone');
-      const titleElem = dropzone ? dropzone.querySelector('.upload-title') : null;
-      const originalTitle = titleElem ? titleElem.innerText : 'Clique ou arraste uma foto aqui';
+      const titleElem = document.getElementById('upload-title');
+      const subElem = document.getElementById('upload-sub');
+      const actionContainer = document.getElementById('upload-action-container');
 
       if (isHeic) {
         if (typeof heic2any !== 'function') {
@@ -821,19 +816,24 @@
           const reader = new FileReader();
           reader.onload = (e) => {
             currentUploadedImageSrc = e.target.result;
-            if (titleElem) titleElem.innerText = originalTitle;
+            if (titleElem) titleElem.innerText = file.name;
+            if (subElem) subElem.innerText = 'Imagem selecionada com sucesso';
+            if (actionContainer) actionContainer.style.display = 'block';
             updateLivePost();
           };
           reader.readAsDataURL(blobToRead);
         }).catch((err) => {
           console.error('Erro ao converter HEIC:', err);
           alert('Falha ao processar o arquivo HEIC. Certifique-se de que é uma imagem HEIC/HEIF válida.');
-          if (titleElem) titleElem.innerText = originalTitle;
+          if (titleElem) titleElem.innerText = 'Clique ou arraste uma foto aqui';
         });
       } else {
         const reader = new FileReader();
         reader.onload = (e) => {
           currentUploadedImageSrc = e.target.result;
+          if (titleElem) titleElem.innerText = file.name;
+          if (subElem) subElem.innerText = 'Imagem selecionada com sucesso';
+          if (actionContainer) actionContainer.style.display = 'block';
           updateLivePost();
         };
         reader.readAsDataURL(file);
